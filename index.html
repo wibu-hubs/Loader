@@ -1,1 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn tập cuối HKI – Khoa học tự nhiên 9</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brandDark: '#172554',
+            brandBlue: '#3157d5',
+            brandLight: '#eaf0ff',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f3f6fb] text-[#172033] font-sans antialiased min-h-screen flex flex-col">
 
+  <!-- Header Section -->
+  <header class="bg-gradient-to-r from-[#172554] to-[#3157d5] text-white py-8 px-4 shadow-md">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
+        Ôn tập cuối học kì I
+      </h1>
+      <p class="text-blue-100 text-sm sm:text-base font-medium">
+        Môn Khoa học tự nhiên 9 · Bài kiểm tra trắc nghiệm 33 câu
+      </p>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl w-full mx-auto px-4 py-6 flex-1">
+    <!-- Sticky Top Stats & Progress Bar -->
+    <div class="sticky top-0 z-20 bg-[#f3f6fb]/95 backdrop-blur-sm pt-2 pb-4">
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-3">
+        <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 shadow-sm flex items-center gap-2">
+          <span aria-hidden="true">📝</span>
+          <span><strong class="text-slate-800">33 câu hỏi</strong> · Chọn một đáp án đúng cho mỗi câu</span>
+        </div>
+        <div id="answered-counter" class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#3157d5] shadow-sm text-center sm:text-right">
+          Đã làm: 0/33
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-[#3157d5] rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Result Summary Banner (Hidden until submitted) -->
+    <section id="result-box" aria-live="polite" class="hidden bg-white border border-slate-200 rounded-2xl p-6 mb-6 shadow-sm">
+      <!-- Populated dynamically on submit -->
+    </section>
+
+    <!-- Quiz Questions Container -->
+    <div id="quiz-container" class="space-y-4">
+      <!-- All 33 questions rendered immediately on load -->
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-wrap gap-3 mt-8 mb-6">
+      <button id="submit-btn" type="button" class="px-6 py-3.5 rounded-xl bg-[#3157d5] hover:bg-[#2544b0] active:scale-[0.99] text-white font-bold text-base shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+        Nộp bài và xem điểm
+      </button>
+      <button id="reset-btn" type="button" class="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 font-bold text-base shadow-sm transition cursor-pointer">
+        Làm lại từ đầu
+      </button>
+    </div>
+
+    <p class="text-xs sm:text-sm text-slate-500 pb-8">
+      Bài làm được chấm ngay trên trình duyệt. Đáp án và giải thích chi tiết sẽ hiển thị sau khi bạn nộp bài.
+    </p>
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (Replaces window.confirm) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100">
+      <h2 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Làm lại bài kiểm tra?</h2>
+      <p class="text-sm text-slate-600 mb-6">
+        Toàn bộ đáp án bạn đã chọn và kết quả hiện tại sẽ bị xóa. Bạn có chắc chắn muốn làm lại từ đầu không?
+      </p>
+      <div class="flex justify-end gap-3">
+        <button id="cancel-reset-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+          Hủy
+        </button>
+        <button id="confirm-reset-btn" type="button" class="px-4 py-2.5 rounded-xl bg-[#3157d5] hover:bg-[#2544b0] text-white font-semibold text-sm transition cursor-pointer">
+          Đồng ý làm lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Data & Logic -->
+  <script>
+    (function () {
+      // Exact 33 quiz questions: [questionText, [A, B, C, D], correctIndex, explanation]
+      const questions = [
+        ["Một đoạn dây đồng có đường kính tiết diện 1 mm, điện trở là 20 Ω ở nhiệt độ 25°C. Biết điện trở suất của đồng là 1,7·10⁻⁸ Ωm. Chiều dài đoạn dây là", ["924 m", "249 m", "294 m", "429 m"], 0, "Dùng R = ρl/S, với S = π(d/2)². Suy ra l = RS/ρ ≈ 924 m."],
+        ["Một nồi cơm điện khi sử dụng có điện trở là 50 Ω, sử dụng ở hiệu điện thế 220 V. Khi dây điện bị cắt ngắn còn 1/2 chiều dài ban đầu, nồi cơm điện có thể sử dụng được ở hiệu điện thế tối đa là bao nhiêu?", ["220 V", "110 V", "11 V", "22 V"], 1, "Điện trở dây đốt giảm còn một nửa. Để dòng điện không vượt mức ban đầu, hiệu điện thế tối đa cũng giảm còn một nửa: 110 V."],
+        ["Hai điện trở R₁ = 6 Ω, R₂ = 3 Ω mắc song song với nhau và mắc vào hai cực của nguồn điện. Hiệu điện thế giữa hai đầu đoạn mạch là 6 V. Điện trở và cường độ dòng điện qua mạch chính là", ["R = 9 Ω, I = 3 A", "R = 9 Ω, I = 0,6 A", "R = 2 Ω, I = 3 A", "R = 2 Ω, I = 1,5 A"], 2, "Mắc song song: 1/R = 1/6 + 1/3 nên R = 2 Ω. Dòng mạch chính I = U/R = 6/2 = 3 A."],
+        ["Một mạch điện có hiệu điện thế giữa hai đầu đoạn mạch là 24 V thì cường độ dòng điện chạy qua mạch là 6 A. Người ta mắc nối tiếp thêm một điện trở Rₓ vào mạch điện để cường độ dòng điện giảm xuống còn 2 A. Giá trị Rₓ có thể là", ["8 Ω", "6 Ω", "4 Ω", "2 Ω"], 0, "Điện trở ban đầu R = 24/6 = 4 Ω. Điện trở toàn mạch mới = 24/2 = 12 Ω, vậy Rₓ = 12 − 4 = 8 Ω."],
+        ["Dòng điện chạy qua đèn LED trong đèn pin làm đèn phát sáng. Khi đó năng lượng của dòng điện chuyển hóa thành dạng năng lượng nào?", ["Động năng", "Quang năng", "Nhiệt năng", "Hóa năng"], 1, "Đèn LED phát sáng nên điện năng được chuyển hóa chủ yếu thành quang năng."],
+        ["Trên một bóng đèn có ghi 24 V – 4 W. Công suất điện định mức của bóng đèn là bao nhiêu?", ["3 W", "4 W", "12 W", "15 W"], 1, "Thông số ghi trên bóng cho biết công suất định mức là 4 W."],
+        ["Phát biểu nào sau đây không đúng khi nói về sự chuyển hóa năng lượng của dòng điện?", ["Điện năng có thể chuyển hóa thành cơ năng.", "Điện năng có thể chuyển hóa thành quang năng.", "Điện năng có thể chuyển hóa trực tiếp thành năng lượng gió.", "Điện năng có thể chuyển hóa thành nhiệt năng."], 2, "Điện năng có thể chuyển thành cơ năng, quang năng hoặc nhiệt năng. Gió là sự chuyển động của không khí, không phải dạng chuyển hóa trực tiếp được nêu ở đây."],
+        ["Trong 1 tháng (30 ngày) một gia đình sử dụng điện tăng thêm 75 số. Thời gian sử dụng điện trung bình trong một ngày của gia đình này là 5 giờ. Giả sử chỉ dùng bóng đèn có công suất 100 W để chiếu sáng. Coi hiệu điện thế sử dụng chính là hiệu điện thế định mức của bóng đèn. Số bóng đèn gia đình này đã sử dụng là", ["5 bóng", "6 bóng", "7 bóng", "8 bóng"], 0, "Điện năng 75 kWh; mỗi bóng dùng 0,1 kW × 5 h × 30 ngày = 15 kWh. Số bóng = 75/15 = 5."],
+        ["Với điều kiện nào thì xuất hiện dòng điện cảm ứng trong một cuộn dây dẫn kín?", ["Khi số đường sức từ xuyên qua tiết diện cuộn dây rất lớn.", "Khi số đường sức từ xuyên qua tiết diện cuộn dây được giữ không tăng.", "Khi không có đường sức từ nào xuyên qua tiết diện cuộn dây.", "Khi số đường sức từ xuyên qua tiết diện cuộn dây biến thiên."], 3, "Dòng điện cảm ứng xuất hiện khi số đường sức từ xuyên qua tiết diện cuộn dây biến thiên."],
+        ["Dùng một thanh nam châm và một vòng dây dẫn như hình bên. Dòng điện cảm ứng xuất hiện trong những thời gian nào?", ["Trong thời gian đưa nam châm lại gần vòng dây.", "Trong thời gian đưa nam châm ra xa vòng dây.", "Trong thời gian giữ cố định nam châm trong lòng vòng dây.", "Trong thời gian đưa nam châm lại gần và ra xa vòng dây."], 3, "Khi nam châm chuyển động lại gần hoặc ra xa, từ thông qua vòng dây thay đổi nên có dòng điện cảm ứng."],
+        ["Hiện tượng nào sau đây không liên quan đến hiện tượng cảm ứng điện từ?", ["Dòng điện xuất hiện trong dây dẫn kín khi cuộn dây chuyển động trong từ trường.", "Dòng điện xuất hiện trong cuộn dây khi nối hai đầu cuộn dây với dynamo xe đạp đang quay.", "Dòng điện xuất hiện trong cuộn dây nếu bên cạnh đó có một dòng điện khác đang thay đổi.", "Dòng điện xuất hiện trong cuộn dây nếu nối hai đầu cuộn dây vào hai cực của bình acquy."], 3, "Nối cuộn dây với acquy tạo dòng điện do nguồn điện cung cấp, không phải do cảm ứng điện từ."],
+        ["Cách nào dưới đây không tạo ra dòng điện cảm ứng trong một cuộn dây dẫn kín?", ["Cho cuộn dây dẫn chuyển động theo phương song song với các đường sức từ giữa hai nhánh của nam châm chữ U.", "Cho cuộn dây dẫn quay cắt các đường sức từ của nam châm chữ U.", "Cho một đầu của nam châm điện chuyển động lại gần một đầu cuộn dây dẫn.", "Đặt nam châm điện ở trước đầu cuộn dây rồi ngắt mạch điện của nam châm."], 0, "Chuyển động song song với đường sức từ không làm biến thiên từ thông qua cuộn dây."],
+        ["Đặt nam châm nằm yên trước cuộn dây dẫn sao cho lõi sắt lồng vào trong lòng cuộn dây như hình bên. Trường hợp nào dưới đây thì trong cuộn dây có xuất hiện dòng điện?", ["Trong khi đóng mạch điện và khi ngắt mạch điện.", "Khi dòng điện đã ổn định.", "Trước khi ngắt mạch điện.", "Sau khi ngắt mạch điện."], 0, "Khi đóng hoặc ngắt mạch, dòng điện nam châm điện thay đổi làm từ trường biến thiên, nên xuất hiện dòng điện cảm ứng."],
+        ["Chọn phát biểu đúng về dòng điện xoay chiều:", ["Dòng điện xoay chiều có tác dụng sinh lí mạnh hơn dòng điện một chiều.", "Dòng điện xoay chiều có tác dụng nhiệt yếu hơn dòng điện một chiều.", "Dòng điện xoay chiều có tác dụng từ yếu hơn dòng điện một chiều.", "Dòng điện xoay chiều tác dụng một cách không liên tục."], 3, "Dòng điện xoay chiều đổi chiều tuần hoàn nên tác dụng của nó biến đổi theo thời gian, không liên tục theo một chiều cố định."],
+        ["Khi tiến hành thí nghiệm cho dòng điện chạy qua đùi ếch thì đùi ếch co lại, đó là tác dụng nào của dòng điện?", ["Tác dụng sinh lí", "Tác dụng phát sáng", "Tác dụng từ", "Tác dụng nhiệt"], 0, "Dòng điện tác động lên cơ và thần kinh làm đùi ếch co lại: đó là tác dụng sinh lí."],
+        ["Nguồn năng lượng nào sau đây của Trái Đất không có nguồn gốc trực tiếp từ Mặt Trời?", ["Gió", "Các dòng chảy", "Địa nhiệt", "Sinh khối"], 2, "Địa nhiệt có nguồn gốc từ nhiệt bên trong Trái Đất, không trực tiếp từ bức xạ Mặt Trời."],
+        ["Xét về thành phần hóa học, nguyên tố nào thường chiếm tỉ lệ lớn trong nhiên liệu hóa thạch?", ["Carbon", "Oxygen", "Nitrogen", "Sulfur"], 0, "Nhiên liệu hóa thạch chứa chủ yếu các hợp chất của carbon."],
+        ["Việc đốt than đá trong các nhà máy nhiệt điện làm sinh ra khí CO₂ và SO₂. Hiện tượng này chứng tỏ gì?", ["Than đá không có năng lượng.", "Đốt nhiên liệu hóa thạch có thể gây ô nhiễm môi trường.", "Khí CO₂ và SO₂ có ích cho môi trường.", "Than đá không thể chuyển hóa thành nhiệt năng."], 1, "Quá trình đốt than có thể thải khí gây ô nhiễm môi trường."],
+        ["Cho dãy các kim loại: Ag, Cu, Al, Mg. Kim loại hoạt động hóa học yếu nhất trong các kim loại trên là", ["Cu", "Mg", "Al", "Ag"], 3, "Trong dãy đã cho, Ag (bạc) có mức độ hoạt động hóa học yếu nhất."],
+        ["Kim loại nào sau đây tác dụng với dung dịch H₂SO₄ loãng, thu được khí H₂?", ["Au", "Cu", "Mg", "Ag"], 2, "Mg đứng trước H trong dãy hoạt động hóa học nên phản ứng với H₂SO₄ loãng giải phóng H₂."],
+        ["Gang và thép là hợp kim của:", ["Nhôm với đồng", "Sắt với carbon", "Carbon với silicon", "Sắt với nhôm"], 1, "Gang và thép đều là hợp kim của sắt và carbon."],
+        ["Các kim loại tác dụng được với nước ở nhiệt độ thường tạo thành dung dịch base và giải phóng khí hydrogen là", ["K, Ca", "Zn, Ag", "Mg, Ag", "Cu, Fe"], 0, "K và Ca phản ứng với nước ở nhiệt độ thường tạo hydroxide tương ứng và khí H₂."],
+        ["Cho kim loại Fe lần lượt phản ứng với các dung dịch: ZnCl₂, Cu(NO₃)₂, AgNO₃, MgCl₂. Số trường hợp xảy ra phản ứng hóa học là:", ["4", "3", "1", "2"], 3, "Fe đẩy được Cu và Ag ra khỏi muối, nhưng không đẩy được Zn và Mg. Có 2 trường hợp."],
+        ["Phản ứng điều chế kim loại nào sau đây thuộc phương pháp nhiệt luyện?", ["2NaCl → 2Na + Cl₂", "3CO + Fe₂O₃ → 2Fe + 3CO₂", "Fe + CuSO₄ → FeSO₄ + Cu", "2Al₂O₃ → 4Al + 3O₂"], 1, "Nhiệt luyện dùng chất khử ở nhiệt độ cao; CO khử Fe₂O₃ thành Fe."],
+        ["Cho luồng khí CO dư đi qua hỗn hợp gồm Al₂O₃, ZnO, Fe₂O₃ nung nóng, đến khi các phản ứng xảy ra hoàn toàn thu được hỗn hợp rắn có chứa đồng thời", ["Al₂O₃, Zn, Fe", "Al₂O₃, ZnO, Fe", "Al, Zn, Fe", "Al, ZnO, Fe"], 0, "CO khử được ZnO và Fe₂O₃ thành kim loại Zn, Fe nhưng không khử được Al₂O₃. Chất rắn gồm Al₂O₃, Zn, Fe."],
+        ["Nguyên tố nào sau đây là phi kim?", ["Sodium", "Magnesium", "Carbon", "Copper"], 2, "Carbon là phi kim; sodium, magnesium và copper đều là kim loại."],
+        ["Kim loại vừa tác dụng với H₂SO₄ vừa tác dụng với Zn(NO₃)₂?", ["Cu", "Ag", "Fe", "Mg"], 3, "Mg đứng trước H và Zn trong dãy hoạt động hóa học nên phản ứng được với axit loãng và đẩy Zn khỏi muối."],
+        ["Cho một mẫu sodium vào nước, hiện tượng quan sát được là", ["Mẫu Na tan dần", "Có bọt khí thoát ra", "Mẫu Na không phản ứng", "Mẫu Na tan dần, có khí thoát ra và tỏa nhiệt mạnh."], 3, "Na phản ứng mạnh với nước, tạo NaOH và khí H₂, đồng thời tỏa nhiệt."],
+        ["Kim loại cơ bản của hợp kim duy-ra (duralumin) là", ["Zn", "Cu", "Al", "Mg"], 2, "Duy-ra là hợp kim có thành phần chính là nhôm."],
+        ["Thép là hợp kim của sắt (iron) với carbon và một số nguyên tố khác, trong đó hàm lượng carbon chiếm:", ["Trên 2%", "Dưới 2%", "Từ 2% đến 5%", "Trên 5%"], 1, "Thép là hợp kim Fe–C có hàm lượng carbon dưới 2%."],
+        ["Trong công nghiệp, kim loại nào sau đây chỉ được điều chế phương pháp điện phân nóng chảy?", ["Fe", "Cu", "Mg", "Ag"], 2, "Mg là kim loại hoạt động mạnh, trong công nghiệp được điều chế bằng điện phân nóng chảy hợp chất của magnesium."],
+        ["Phi kim có tính dẫn điện là", ["Lưu huỳnh", "Phosphorus", "Silicon", "Carbon (than chì)"], 3, "Than chì (một dạng thù hình của carbon) có khả năng dẫn điện."],
+        ["Cho đinh sắt sạch vào dung dịch muối CuSO₄, hiện tượng quan sát được là", ["Không có hiện tượng gì", "Có bọt khí thoát ra", "Đinh sắt tan dần, màu xanh của dung dịch CuSO₄ nhạt dần và có vảy đồng bám trên đinh sắt", "Đinh sắt tan dần, đồng bám trên thành ống nghiệm, màu xanh của dung dịch CuSO₄ đậm dần"], 2, "Fe đẩy Cu ra khỏi CuSO₄: Fe tan dần, Cu bám lên đinh sắt và màu xanh của dung dịch nhạt dần."]
+      ];
+
+      const letters = ["A", "B", "C", "D"];
+      const total = questions.length;
+      let isSubmitted = false;
+
+      // DOM elements
+      const quizContainer = document.getElementById("quiz-container");
+      const answeredCounter = document.getElementById("answered-counter");
+      const progressBar = document.getElementById("progress-bar");
+      const resultBox = document.getElementById("result-box");
+      const submitBtn = document.getElementById("submit-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const resetModal = document.getElementById("reset-modal");
+      const cancelResetBtn = document.getElementById("cancel-reset-btn");
+      const confirmResetBtn = document.getElementById("confirm-reset-btn");
+
+      /**
+       * Render all 33 questions into the DOM
+       */
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        const fragment = document.createDocumentFragment();
+
+        questions.forEach((q, idx) => {
+          const [qText, options] = q;
+          const card = document.createElement("section");
+          card.id = `q-${idx}`;
+          card.className = "bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm transition-colors";
+
+          const choicesHtml = options.map((opt, optIdx) => `
+            <label class="choice-label flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 cursor-pointer transition select-none" data-option="${optIdx}">
+              <input type="radio" name="q${idx}" value="${optIdx}" class="mt-1 h-4 w-4 accent-[#3157d5] shrink-0 cursor-pointer">
+              <span class="font-bold text-[#3157d5] min-w-[20px]">${letters[optIdx]}.</span>
+              <span class="text-slate-700 text-sm sm:text-base leading-snug">${opt}</span>
+            </label>
+          `).join("");
+
+          card.innerHTML = `
+            <div class="flex items-start gap-3.5">
+              <div class="shrink-0 w-9 h-9 rounded-xl bg-[#eaf0ff] text-[#3157d5] font-extrabold text-sm flex items-center justify-center">
+                ${idx + 1}
+              </div>
+              <div class="flex-1 min-w-0">
+                <h2 class="font-semibold text-slate-900 text-base sm:text-[17px] leading-relaxed mb-4">
+                  ${qText}
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  ${choicesHtml}
+                </div>
+                <div class="explanation hidden mt-4 p-3.5 rounded-xl bg-slate-100 text-slate-700 text-sm leading-relaxed border border-slate-200/80"></div>
+              </div>
+            </div>
+          `;
+
+          fragment.appendChild(card);
+        });
+
+        quizContainer.appendChild(fragment);
+      }
+
+      /**
+       * Update selected choice styling and progress counter
+       */
+      function updateProgress() {
+        let answeredCount = 0;
+
+        questions.forEach((_, idx) => {
+          const card = document.getElementById(`q-${idx}`);
+          const selected = card.querySelector(`input[name="q${idx}"]:checked`);
+          if (selected) answeredCount++;
+
+          if (!isSubmitted) {
+            card.querySelectorAll(".choice-label").forEach((label) => {
+              const radio = label.querySelector("input");
+              if (radio.checked) {
+                label.classList.add("border-[#3157d5]", "bg-[#eaf0ff]");
+                label.classList.remove("border-slate-200");
+              } else {
+                label.classList.remove("border-[#3157d5]", "bg-[#eaf0ff]");
+                label.classList.add("border-slate-200");
+              }
+            });
+          }
+        });
+
+        answeredCounter.textContent = `Đã làm: ${answeredCount}/${total}`;
+        progressBar.style.width = `${(answeredCount / total) * 100}%`;
+      }
+
+      /**
+       * Grade the quiz, highlight answers, reveal explanations, and show score
+       */
+      function gradeQuiz() {
+        if (isSubmitted) return;
+        isSubmitted = true;
+
+        let correctCount = 0;
+        let answeredCount = 0;
+
+        questions.forEach((q, idx) => {
+          const correctIdx = q[2];
+          const explanationText = q[3];
+          const card = document.getElementById(`q-${idx}`);
+          const selected = card.querySelector(`input[name="q${idx}"]:checked`);
+          const labels = card.querySelectorAll(".choice-label");
+
+          // Disable further edits after submission
+          card.querySelectorAll('input[type="radio"]').forEach((input) => {
+            input.disabled = true;
+          });
+
+          // Reset base borders
+          card.classList.remove("border-slate-200", "border-emerald-400", "border-rose-400");
+
+          labels.forEach((label, optIdx) => {
+            label.classList.remove("border-[#3157d5]", "bg-[#eaf0ff]", "border-slate-200", "hover:border-blue-300", "hover:bg-blue-50/40", "cursor-pointer");
+            label.classList.add("cursor-default");
+
+            if (optIdx === correctIdx) {
+              label.classList.add("border-emerald-500", "bg-emerald-50");
+            } else {
+              label.classList.add("border-slate-200");
+            }
+          });
+
+          if (selected) {
+            answeredCount++;
+            const chosenIdx = Number(selected.value);
+            if (chosenIdx === correctIdx) {
+              correctCount++;
+              card.classList.add("border-emerald-400");
+            } else {
+              card.classList.add("border-rose-400");
+              labels[chosenIdx].classList.remove("border-slate-200");
+              labels[chosenIdx].classList.add("border-rose-500", "bg-rose-50");
+            }
+          } else {
+            card.classList.add("border-rose-300");
+          }
+
+          // Reveal explanation
+          const explainEl = card.querySelector(".explanation");
+          explainEl.innerHTML = `<strong class="text-slate-900">Đáp án đúng: ${letters[correctIdx]}.</strong> ${explanationText}`;
+          explainEl.classList.remove("hidden");
+        });
+
+        const score10 = Math.round((correctCount / total) * 10 * 10) / 10;
+        let feedback = "Đừng nản nhé! Hãy xem kỹ phần giải thích ở từng câu rồi thử làm lại.";
+        if (correctCount >= 30) {
+          feedback = "Xuất sắc! Bạn nắm rất vững kiến thức ôn tập cuối học kì I.";
+        } else if (correctCount >= 24) {
+          feedback = "Khá tốt! Hãy xem lại một vài câu sai để đạt điểm tối đa nhé.";
+        } else if (correctCount >= 17) {
+          feedback = "Bạn đã nắm được một phần kiến thức. Hãy ôn lại lời giải các câu chưa đúng.";
+        }
+
+        resultBox.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Kết quả bài làm</div>
+          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-2">
+            <span class="text-3xl sm:text-4xl font-extrabold text-[#3157d5]">${correctCount}/${total} câu đúng</span>
+            <span class="text-lg font-bold text-slate-700">(${score10}/10 điểm)</span>
+          </div>
+          <p class="text-sm text-slate-600 mb-1">Bạn đã trả lời <strong>${answeredCount}/${total}</strong> câu hỏi.</p>
+          <p class="text-sm font-medium text-slate-800">${feedback}</p>
+        `;
+        resultBox.classList.remove("hidden");
+        submitBtn.disabled = true;
+
+        resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /**
+       * Reset the quiz to its initial state
+       */
+      function resetQuiz() {
+        isSubmitted = false;
+        resultBox.classList.add("hidden");
+        resultBox.innerHTML = "";
+        submitBtn.disabled = false;
+        renderQuiz();
+        updateProgress();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Event Delegation for radio button changes
+      quizContainer.addEventListener("change", (e) => {
+        if (e.target && e.target.matches('input[type="radio"]')) {
+          updateProgress();
+        }
+      });
+
+      // Submit button
+      submitBtn.addEventListener("click", gradeQuiz);
+
+      // Reset modal controls
+      resetBtn.addEventListener("click", () => {
+        resetModal.classList.remove("hidden");
+      });
+      cancelResetBtn.addEventListener("click", () => {
+        resetModal.classList.add("hidden");
+      });
+      confirmResetBtn.addEventListener("click", () => {
+        resetModal.classList.add("hidden");
+        resetQuiz();
+      });
+      resetModal.addEventListener("click", (e) => {
+        if (e.target === resetModal) {
+          resetModal.classList.add("hidden");
+        }
+      });
+
+      // Initial render on load
+      renderQuiz();
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
