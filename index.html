@@ -1,363 +1,1188 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ôn tập cuối HKI – Khoa học tự nhiên 9</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brandDark: '#172554',
-            brandBlue: '#3157d5',
-            brandLight: '#eaf0ff',
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Thi Cuối HK I - Lịch Sử & Địa Lí 9 (2026 - 2027)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phông chữ Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
         }
-      }
-    }
-  </script>
+        /* Thanh cuộn mượt mà */
+        html { scroll-behavior: smooth; }
+        /* Hiệu ứng chuyển động nhẹ cho thẻ */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Ẩn thanh cuộn ngang trên thanh tab di động */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
 </head>
-<body class="bg-[#f3f6fb] text-[#172033] font-sans antialiased min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
 
-  <!-- Header Section -->
-  <header class="bg-gradient-to-r from-[#172554] to-[#3157d5] text-white py-8 px-4 shadow-md">
-    <div class="max-w-4xl mx-auto">
-      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
-        Ôn tập cuối học kì I
-      </h1>
-      <p class="text-blue-100 text-sm sm:text-base font-medium">
-        Môn Khoa học tự nhiên 9 · Bài kiểm tra trắc nghiệm 33 câu
-      </p>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-4xl w-full mx-auto px-4 py-6 flex-1">
-    <!-- Sticky Top Stats & Progress Bar -->
-    <div class="sticky top-0 z-20 bg-[#f3f6fb]/95 backdrop-blur-sm pt-2 pb-4">
-      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-3">
-        <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 shadow-sm flex items-center gap-2">
-          <span aria-hidden="true">📝</span>
-          <span><strong class="text-slate-800">33 câu hỏi</strong> · Chọn một đáp án đúng cho mỗi câu</span>
-        </div>
-        <div id="answered-counter" class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#3157d5] shadow-sm text-center sm:text-right">
-          Đã làm: 0/33
-        </div>
-      </div>
-
-      <!-- Progress Bar -->
-      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-        <div id="progress-bar" class="h-full bg-[#3157d5] rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
-      </div>
-    </div>
-
-    <!-- Result Summary Banner (Hidden until submitted) -->
-    <section id="result-box" aria-live="polite" class="hidden bg-white border border-slate-200 rounded-2xl p-6 mb-6 shadow-sm">
-      <!-- Populated dynamically on submit -->
-    </section>
-
-    <!-- Quiz Questions Container -->
-    <div id="quiz-container" class="space-y-4">
-      <!-- All 33 questions rendered immediately on load -->
-    </div>
-
-    <!-- Action Buttons -->
-    <div class="flex flex-wrap gap-3 mt-8 mb-6">
-      <button id="submit-btn" type="button" class="px-6 py-3.5 rounded-xl bg-[#3157d5] hover:bg-[#2544b0] active:scale-[0.99] text-white font-bold text-base shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-        Nộp bài và xem điểm
-      </button>
-      <button id="reset-btn" type="button" class="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 font-bold text-base shadow-sm transition cursor-pointer">
-        Làm lại từ đầu
-      </button>
-    </div>
-
-    <p class="text-xs sm:text-sm text-slate-500 pb-8">
-      Bài làm được chấm ngay trên trình duyệt. Đáp án và giải thích chi tiết sẽ hiển thị sau khi bạn nộp bài.
-    </p>
-  </main>
-
-  <!-- Custom Reset Confirmation Modal (Replaces window.confirm) -->
-  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100">
-      <h2 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Làm lại bài kiểm tra?</h2>
-      <p class="text-sm text-slate-600 mb-6">
-        Toàn bộ đáp án bạn đã chọn và kết quả hiện tại sẽ bị xóa. Bạn có chắc chắn muốn làm lại từ đầu không?
-      </p>
-      <div class="flex justify-end gap-3">
-        <button id="cancel-reset-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
-          Hủy
-        </button>
-        <button id="confirm-reset-btn" type="button" class="px-4 py-2.5 rounded-xl bg-[#3157d5] hover:bg-[#2544b0] text-white font-semibold text-sm transition cursor-pointer">
-          Đồng ý làm lại
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Quiz Data & Logic -->
-  <script>
-    (function () {
-      // Exact 33 quiz questions: [questionText, [A, B, C, D], correctIndex, explanation]
-      const questions = [
-        ["Một đoạn dây đồng có đường kính tiết diện 1 mm, điện trở là 20 Ω ở nhiệt độ 25°C. Biết điện trở suất của đồng là 1,7·10⁻⁸ Ωm. Chiều dài đoạn dây là", ["924 m", "249 m", "294 m", "429 m"], 0, "Dùng R = ρl/S, với S = π(d/2)². Suy ra l = RS/ρ ≈ 924 m."],
-        ["Một nồi cơm điện khi sử dụng có điện trở là 50 Ω, sử dụng ở hiệu điện thế 220 V. Khi dây điện bị cắt ngắn còn 1/2 chiều dài ban đầu, nồi cơm điện có thể sử dụng được ở hiệu điện thế tối đa là bao nhiêu?", ["220 V", "110 V", "11 V", "22 V"], 1, "Điện trở dây đốt giảm còn một nửa. Để dòng điện không vượt mức ban đầu, hiệu điện thế tối đa cũng giảm còn một nửa: 110 V."],
-        ["Hai điện trở R₁ = 6 Ω, R₂ = 3 Ω mắc song song với nhau và mắc vào hai cực của nguồn điện. Hiệu điện thế giữa hai đầu đoạn mạch là 6 V. Điện trở và cường độ dòng điện qua mạch chính là", ["R = 9 Ω, I = 3 A", "R = 9 Ω, I = 0,6 A", "R = 2 Ω, I = 3 A", "R = 2 Ω, I = 1,5 A"], 2, "Mắc song song: 1/R = 1/6 + 1/3 nên R = 2 Ω. Dòng mạch chính I = U/R = 6/2 = 3 A."],
-        ["Một mạch điện có hiệu điện thế giữa hai đầu đoạn mạch là 24 V thì cường độ dòng điện chạy qua mạch là 6 A. Người ta mắc nối tiếp thêm một điện trở Rₓ vào mạch điện để cường độ dòng điện giảm xuống còn 2 A. Giá trị Rₓ có thể là", ["8 Ω", "6 Ω", "4 Ω", "2 Ω"], 0, "Điện trở ban đầu R = 24/6 = 4 Ω. Điện trở toàn mạch mới = 24/2 = 12 Ω, vậy Rₓ = 12 − 4 = 8 Ω."],
-        ["Dòng điện chạy qua đèn LED trong đèn pin làm đèn phát sáng. Khi đó năng lượng của dòng điện chuyển hóa thành dạng năng lượng nào?", ["Động năng", "Quang năng", "Nhiệt năng", "Hóa năng"], 1, "Đèn LED phát sáng nên điện năng được chuyển hóa chủ yếu thành quang năng."],
-        ["Trên một bóng đèn có ghi 24 V – 4 W. Công suất điện định mức của bóng đèn là bao nhiêu?", ["3 W", "4 W", "12 W", "15 W"], 1, "Thông số ghi trên bóng cho biết công suất định mức là 4 W."],
-        ["Phát biểu nào sau đây không đúng khi nói về sự chuyển hóa năng lượng của dòng điện?", ["Điện năng có thể chuyển hóa thành cơ năng.", "Điện năng có thể chuyển hóa thành quang năng.", "Điện năng có thể chuyển hóa trực tiếp thành năng lượng gió.", "Điện năng có thể chuyển hóa thành nhiệt năng."], 2, "Điện năng có thể chuyển thành cơ năng, quang năng hoặc nhiệt năng. Gió là sự chuyển động của không khí, không phải dạng chuyển hóa trực tiếp được nêu ở đây."],
-        ["Trong 1 tháng (30 ngày) một gia đình sử dụng điện tăng thêm 75 số. Thời gian sử dụng điện trung bình trong một ngày của gia đình này là 5 giờ. Giả sử chỉ dùng bóng đèn có công suất 100 W để chiếu sáng. Coi hiệu điện thế sử dụng chính là hiệu điện thế định mức của bóng đèn. Số bóng đèn gia đình này đã sử dụng là", ["5 bóng", "6 bóng", "7 bóng", "8 bóng"], 0, "Điện năng 75 kWh; mỗi bóng dùng 0,1 kW × 5 h × 30 ngày = 15 kWh. Số bóng = 75/15 = 5."],
-        ["Với điều kiện nào thì xuất hiện dòng điện cảm ứng trong một cuộn dây dẫn kín?", ["Khi số đường sức từ xuyên qua tiết diện cuộn dây rất lớn.", "Khi số đường sức từ xuyên qua tiết diện cuộn dây được giữ không tăng.", "Khi không có đường sức từ nào xuyên qua tiết diện cuộn dây.", "Khi số đường sức từ xuyên qua tiết diện cuộn dây biến thiên."], 3, "Dòng điện cảm ứng xuất hiện khi số đường sức từ xuyên qua tiết diện cuộn dây biến thiên."],
-        ["Dùng một thanh nam châm và một vòng dây dẫn như hình bên. Dòng điện cảm ứng xuất hiện trong những thời gian nào?", ["Trong thời gian đưa nam châm lại gần vòng dây.", "Trong thời gian đưa nam châm ra xa vòng dây.", "Trong thời gian giữ cố định nam châm trong lòng vòng dây.", "Trong thời gian đưa nam châm lại gần và ra xa vòng dây."], 3, "Khi nam châm chuyển động lại gần hoặc ra xa, từ thông qua vòng dây thay đổi nên có dòng điện cảm ứng."],
-        ["Hiện tượng nào sau đây không liên quan đến hiện tượng cảm ứng điện từ?", ["Dòng điện xuất hiện trong dây dẫn kín khi cuộn dây chuyển động trong từ trường.", "Dòng điện xuất hiện trong cuộn dây khi nối hai đầu cuộn dây với dynamo xe đạp đang quay.", "Dòng điện xuất hiện trong cuộn dây nếu bên cạnh đó có một dòng điện khác đang thay đổi.", "Dòng điện xuất hiện trong cuộn dây nếu nối hai đầu cuộn dây vào hai cực của bình acquy."], 3, "Nối cuộn dây với acquy tạo dòng điện do nguồn điện cung cấp, không phải do cảm ứng điện từ."],
-        ["Cách nào dưới đây không tạo ra dòng điện cảm ứng trong một cuộn dây dẫn kín?", ["Cho cuộn dây dẫn chuyển động theo phương song song với các đường sức từ giữa hai nhánh của nam châm chữ U.", "Cho cuộn dây dẫn quay cắt các đường sức từ của nam châm chữ U.", "Cho một đầu của nam châm điện chuyển động lại gần một đầu cuộn dây dẫn.", "Đặt nam châm điện ở trước đầu cuộn dây rồi ngắt mạch điện của nam châm."], 0, "Chuyển động song song với đường sức từ không làm biến thiên từ thông qua cuộn dây."],
-        ["Đặt nam châm nằm yên trước cuộn dây dẫn sao cho lõi sắt lồng vào trong lòng cuộn dây như hình bên. Trường hợp nào dưới đây thì trong cuộn dây có xuất hiện dòng điện?", ["Trong khi đóng mạch điện và khi ngắt mạch điện.", "Khi dòng điện đã ổn định.", "Trước khi ngắt mạch điện.", "Sau khi ngắt mạch điện."], 0, "Khi đóng hoặc ngắt mạch, dòng điện nam châm điện thay đổi làm từ trường biến thiên, nên xuất hiện dòng điện cảm ứng."],
-        ["Chọn phát biểu đúng về dòng điện xoay chiều:", ["Dòng điện xoay chiều có tác dụng sinh lí mạnh hơn dòng điện một chiều.", "Dòng điện xoay chiều có tác dụng nhiệt yếu hơn dòng điện một chiều.", "Dòng điện xoay chiều có tác dụng từ yếu hơn dòng điện một chiều.", "Dòng điện xoay chiều tác dụng một cách không liên tục."], 3, "Dòng điện xoay chiều đổi chiều tuần hoàn nên tác dụng của nó biến đổi theo thời gian, không liên tục theo một chiều cố định."],
-        ["Khi tiến hành thí nghiệm cho dòng điện chạy qua đùi ếch thì đùi ếch co lại, đó là tác dụng nào của dòng điện?", ["Tác dụng sinh lí", "Tác dụng phát sáng", "Tác dụng từ", "Tác dụng nhiệt"], 0, "Dòng điện tác động lên cơ và thần kinh làm đùi ếch co lại: đó là tác dụng sinh lí."],
-        ["Nguồn năng lượng nào sau đây của Trái Đất không có nguồn gốc trực tiếp từ Mặt Trời?", ["Gió", "Các dòng chảy", "Địa nhiệt", "Sinh khối"], 2, "Địa nhiệt có nguồn gốc từ nhiệt bên trong Trái Đất, không trực tiếp từ bức xạ Mặt Trời."],
-        ["Xét về thành phần hóa học, nguyên tố nào thường chiếm tỉ lệ lớn trong nhiên liệu hóa thạch?", ["Carbon", "Oxygen", "Nitrogen", "Sulfur"], 0, "Nhiên liệu hóa thạch chứa chủ yếu các hợp chất của carbon."],
-        ["Việc đốt than đá trong các nhà máy nhiệt điện làm sinh ra khí CO₂ và SO₂. Hiện tượng này chứng tỏ gì?", ["Than đá không có năng lượng.", "Đốt nhiên liệu hóa thạch có thể gây ô nhiễm môi trường.", "Khí CO₂ và SO₂ có ích cho môi trường.", "Than đá không thể chuyển hóa thành nhiệt năng."], 1, "Quá trình đốt than có thể thải khí gây ô nhiễm môi trường."],
-        ["Cho dãy các kim loại: Ag, Cu, Al, Mg. Kim loại hoạt động hóa học yếu nhất trong các kim loại trên là", ["Cu", "Mg", "Al", "Ag"], 3, "Trong dãy đã cho, Ag (bạc) có mức độ hoạt động hóa học yếu nhất."],
-        ["Kim loại nào sau đây tác dụng với dung dịch H₂SO₄ loãng, thu được khí H₂?", ["Au", "Cu", "Mg", "Ag"], 2, "Mg đứng trước H trong dãy hoạt động hóa học nên phản ứng với H₂SO₄ loãng giải phóng H₂."],
-        ["Gang và thép là hợp kim của:", ["Nhôm với đồng", "Sắt với carbon", "Carbon với silicon", "Sắt với nhôm"], 1, "Gang và thép đều là hợp kim của sắt và carbon."],
-        ["Các kim loại tác dụng được với nước ở nhiệt độ thường tạo thành dung dịch base và giải phóng khí hydrogen là", ["K, Ca", "Zn, Ag", "Mg, Ag", "Cu, Fe"], 0, "K và Ca phản ứng với nước ở nhiệt độ thường tạo hydroxide tương ứng và khí H₂."],
-        ["Cho kim loại Fe lần lượt phản ứng với các dung dịch: ZnCl₂, Cu(NO₃)₂, AgNO₃, MgCl₂. Số trường hợp xảy ra phản ứng hóa học là:", ["4", "3", "1", "2"], 3, "Fe đẩy được Cu và Ag ra khỏi muối, nhưng không đẩy được Zn và Mg. Có 2 trường hợp."],
-        ["Phản ứng điều chế kim loại nào sau đây thuộc phương pháp nhiệt luyện?", ["2NaCl → 2Na + Cl₂", "3CO + Fe₂O₃ → 2Fe + 3CO₂", "Fe + CuSO₄ → FeSO₄ + Cu", "2Al₂O₃ → 4Al + 3O₂"], 1, "Nhiệt luyện dùng chất khử ở nhiệt độ cao; CO khử Fe₂O₃ thành Fe."],
-        ["Cho luồng khí CO dư đi qua hỗn hợp gồm Al₂O₃, ZnO, Fe₂O₃ nung nóng, đến khi các phản ứng xảy ra hoàn toàn thu được hỗn hợp rắn có chứa đồng thời", ["Al₂O₃, Zn, Fe", "Al₂O₃, ZnO, Fe", "Al, Zn, Fe", "Al, ZnO, Fe"], 0, "CO khử được ZnO và Fe₂O₃ thành kim loại Zn, Fe nhưng không khử được Al₂O₃. Chất rắn gồm Al₂O₃, Zn, Fe."],
-        ["Nguyên tố nào sau đây là phi kim?", ["Sodium", "Magnesium", "Carbon", "Copper"], 2, "Carbon là phi kim; sodium, magnesium và copper đều là kim loại."],
-        ["Kim loại vừa tác dụng với H₂SO₄ vừa tác dụng với Zn(NO₃)₂?", ["Cu", "Ag", "Fe", "Mg"], 3, "Mg đứng trước H và Zn trong dãy hoạt động hóa học nên phản ứng được với axit loãng và đẩy Zn khỏi muối."],
-        ["Cho một mẫu sodium vào nước, hiện tượng quan sát được là", ["Mẫu Na tan dần", "Có bọt khí thoát ra", "Mẫu Na không phản ứng", "Mẫu Na tan dần, có khí thoát ra và tỏa nhiệt mạnh."], 3, "Na phản ứng mạnh với nước, tạo NaOH và khí H₂, đồng thời tỏa nhiệt."],
-        ["Kim loại cơ bản của hợp kim duy-ra (duralumin) là", ["Zn", "Cu", "Al", "Mg"], 2, "Duy-ra là hợp kim có thành phần chính là nhôm."],
-        ["Thép là hợp kim của sắt (iron) với carbon và một số nguyên tố khác, trong đó hàm lượng carbon chiếm:", ["Trên 2%", "Dưới 2%", "Từ 2% đến 5%", "Trên 5%"], 1, "Thép là hợp kim Fe–C có hàm lượng carbon dưới 2%."],
-        ["Trong công nghiệp, kim loại nào sau đây chỉ được điều chế phương pháp điện phân nóng chảy?", ["Fe", "Cu", "Mg", "Ag"], 2, "Mg là kim loại hoạt động mạnh, trong công nghiệp được điều chế bằng điện phân nóng chảy hợp chất của magnesium."],
-        ["Phi kim có tính dẫn điện là", ["Lưu huỳnh", "Phosphorus", "Silicon", "Carbon (than chì)"], 3, "Than chì (một dạng thù hình của carbon) có khả năng dẫn điện."],
-        ["Cho đinh sắt sạch vào dung dịch muối CuSO₄, hiện tượng quan sát được là", ["Không có hiện tượng gì", "Có bọt khí thoát ra", "Đinh sắt tan dần, màu xanh của dung dịch CuSO₄ nhạt dần và có vảy đồng bám trên đinh sắt", "Đinh sắt tan dần, đồng bám trên thành ống nghiệm, màu xanh của dung dịch CuSO₄ đậm dần"], 2, "Fe đẩy Cu ra khỏi CuSO₄: Fe tan dần, Cu bám lên đinh sắt và màu xanh của dung dịch nhạt dần."]
-      ];
-
-      const letters = ["A", "B", "C", "D"];
-      const total = questions.length;
-      let isSubmitted = false;
-
-      // DOM elements
-      const quizContainer = document.getElementById("quiz-container");
-      const answeredCounter = document.getElementById("answered-counter");
-      const progressBar = document.getElementById("progress-bar");
-      const resultBox = document.getElementById("result-box");
-      const submitBtn = document.getElementById("submit-btn");
-      const resetBtn = document.getElementById("reset-btn");
-      const resetModal = document.getElementById("reset-modal");
-      const cancelResetBtn = document.getElementById("cancel-reset-btn");
-      const confirmResetBtn = document.getElementById("confirm-reset-btn");
-
-      /**
-       * Render all 33 questions into the DOM
-       */
-      function renderQuiz() {
-        quizContainer.innerHTML = "";
-        const fragment = document.createDocumentFragment();
-
-        questions.forEach((q, idx) => {
-          const [qText, options] = q;
-          const card = document.createElement("section");
-          card.id = `q-${idx}`;
-          card.className = "bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm transition-colors";
-
-          const choicesHtml = options.map((opt, optIdx) => `
-            <label class="choice-label flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 cursor-pointer transition select-none" data-option="${optIdx}">
-              <input type="radio" name="q${idx}" value="${optIdx}" class="mt-1 h-4 w-4 accent-[#3157d5] shrink-0 cursor-pointer">
-              <span class="font-bold text-[#3157d5] min-w-[20px]">${letters[optIdx]}.</span>
-              <span class="text-slate-700 text-sm sm:text-base leading-snug">${opt}</span>
-            </label>
-          `).join("");
-
-          card.innerHTML = `
-            <div class="flex items-start gap-3.5">
-              <div class="shrink-0 w-9 h-9 rounded-xl bg-[#eaf0ff] text-[#3157d5] font-extrabold text-sm flex items-center justify-center">
-                ${idx + 1}
-              </div>
-              <div class="flex-1 min-w-0">
-                <h2 class="font-semibold text-slate-900 text-base sm:text-[17px] leading-relaxed mb-4">
-                  ${qText}
-                </h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  ${choicesHtml}
+    <!-- Thanh tiêu đề & Điều hướng cố định -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Logo & Tiêu đề -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+                        9
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                            Ôn Thi Cuối Học Kì I — Sử & Địa 9
+                        </h1>
+                        <p class="text-xs text-slate-500">Năm học 2026 - 2027 • Bộ đề ôn tập đầy đủ</p>
+                    </div>
                 </div>
-                <div class="explanation hidden mt-4 p-3.5 rounded-xl bg-slate-100 text-slate-700 text-sm leading-relaxed border border-slate-200/80"></div>
-              </div>
+
+                <!-- Chọn môn học -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl self-start md:self-auto" role="group" aria-label="Chọn môn học">
+                    <button onclick="setSubject('all')" id="sub-all" class="subject-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                        Tất cả
+                    </button>
+                    <button onclick="setSubject('dia')" id="sub-dia" class="subject-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                        🌍 Địa lí
+                    </button>
+                    <button onclick="setSubject('su')" id="sub-su" class="subject-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                        📜 Lịch sử
+                    </button>
+                </div>
             </div>
-          `;
 
-          fragment.appendChild(card);
-        });
+            <!-- Thanh tiến độ & Thống kê nhanh -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <div class="flex items-center gap-4">
+                    <span class="text-slate-600">Tiến độ: <strong id="stat-progress" class="text-slate-900">0/0</strong></span>
+                    <span class="text-emerald-600">Đúng: <strong id="stat-correct">0</strong></span>
+                    <span class="text-rose-600">Sai: <strong id="stat-wrong">0</strong></span>
+                </div>
+                <div class="w-full sm:w-48 h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
 
-        quizContainer.appendChild(fragment);
-      }
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
 
-      /**
-       * Update selected choice styling and progress counter
-       */
-      function updateProgress() {
-        let answeredCount = 0;
+        <!-- Thanh Tab chế độ học -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="setTab('mcq')" id="tab-mcq" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all flex items-center gap-2">
+                <span>1. Trắc nghiệm</span>
+                <span id="badge-mcq" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+            <button onclick="setTab('tf')" id="tab-tf" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all flex items-center gap-2">
+                <span>2. Đúng - Sai</span>
+                <span id="badge-tf" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+            <button onclick="setTab('short')" id="tab-short" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all flex items-center gap-2">
+                <span>3. Trả lời ngắn</span>
+                <span id="badge-short" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+            <button onclick="setTab('essay')" id="tab-essay" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all flex items-center gap-2">
+                <span>4. Tự luận (Flashcard)</span>
+                <span id="badge-essay" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+        </div>
 
-        questions.forEach((_, idx) => {
-          const card = document.getElementById(`q-${idx}`);
-          const selected = card.querySelector(`input[name="q${idx}"]:checked`);
-          if (selected) answeredCount++;
+        <!-- Thanh công cụ điều khiển -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <!-- Chế độ làm bài / Chấm ngay (ẩn ở tab Tự luận) -->
+            <div id="mode-control" class="flex items-center gap-2">
+                <span class="text-xs font-medium text-slate-500 hidden sm:inline">Chế độ:</span>
+                <button onclick="toggleGradingMode()" id="btn-grading-mode" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-all flex items-center gap-1.5">
+                    <span id="mode-icon">⚡</span>
+                    <span id="mode-text">Chấm ngay</span>
+                </button>
+                <button onclick="submitExam()" id="btn-submit-exam" class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-all">
+                    ✔ Nộp bài & Chấm điểm
+                </button>
+            </div>
 
-          if (!isSubmitted) {
-            card.querySelectorAll(".choice-label").forEach((label) => {
-              const radio = label.querySelector("input");
-              if (radio.checked) {
-                label.classList.add("border-[#3157d5]", "bg-[#eaf0ff]");
-                label.classList.remove("border-slate-200");
-              } else {
-                label.classList.remove("border-[#3157d5]", "bg-[#eaf0ff]");
-                label.classList.add("border-slate-200");
-              }
+            <!-- Điều khiển riêng cho tab Tự luận -->
+            <div id="essay-control" class="hidden flex items-center gap-2">
+                <button onclick="toggleAllEssays(true)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-all">
+                    👁 Hiện tất cả đáp án
+                </button>
+                <button onclick="toggleAllEssays(false)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-all">
+                    🙈 Ẩn tất cả
+                </button>
+            </div>
+
+            <!-- Các nút tiện ích chung -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="shuffleCurrent()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-all">
+                    🔀 Xáo trộn
+                </button>
+                <button onclick="retryWrong()" id="btn-retry-wrong" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-all">
+                    🔁 Làm lại câu sai
+                </button>
+                <button onclick="resetCurrent()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-all">
+                    ↺ Làm lại từ đầu
+                </button>
+            </div>
+        </div>
+
+        <!-- Thông báo đang lọc câu sai -->
+        <div id="wrong-filter-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl flex items-center justify-between gap-3 text-sm">
+            <span>⚠️ Đang hiển thị danh sách <strong>các câu làm sai</strong> để bạn ôn lại.</span>
+            <button onclick="exitWrongFilter()" class="px-3 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-300/70 font-semibold text-xs">
+                Hiện lại tất cả
+            </button>
+        </div>
+
+        <!-- Khu vực hiển thị câu hỏi -->
+        <div id="content-area" class="space-y-4 pb-10">
+            <!-- Nội dung được render bằng JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- Thông báo nổi (Toast) thay thế cho alert() -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toast-inner" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 max-w-xs sm:max-w-md">
+            <span id="toast-msg">Thông báo</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DỮ LIỆU CÂU HỎI ĐẦY ĐỦ 100% (ĐỊA LÍ + LỊCH SỬ LỚP 9)
+        // =========================================================================
+
+        const MCQ_DATA = [
+            // --- ĐỊA LÍ (11 câu) ---
+            {
+                id: 'dia-mcq-1', subject: 'dia',
+                question: 'Ngành công nghiệp khai thác than của nước ta tập trung chủ yếu ở tỉnh nào sau đây?',
+                options: ['Quảng Ninh.', 'Đồng Nai.', 'Cà Mau.', 'An Giang.'],
+                answer: 0,
+                explain: 'Quảng Ninh có trữ lượng than đá (antraxit) lớn nhất cả nước, là trung tâm khai thác than chủ yếu của Việt Nam.'
+            },
+            {
+                id: 'dia-mcq-2', subject: 'dia',
+                question: 'Phát triển công nghiệp xanh hướng đến mục tiêu nào sau đây?',
+                options: [
+                    'Tăng khai thác tài nguyên thiên nhiên.',
+                    'Tăng sử dụng nhiên liệu hóa thạch.',
+                    'Giảm ô nhiễm môi trường, sử dụng hiệu quả tài nguyên.',
+                    'Mở rộng sản xuất bằng mọi giá.'
+                ],
+                answer: 2,
+                explain: 'Công nghiệp xanh hướng tới giảm thiểu chất thải, giảm ô nhiễm môi trường và sử dụng tiết kiệm, hiệu quả tài nguyên.'
+            },
+            {
+                id: 'dia-mcq-3', subject: 'dia',
+                question: 'Rừng có vai trò chủ yếu nào sau đây đối với môi trường?',
+                options: [
+                    'Cung cấp nguồn lương thực chủ yếu.',
+                    'Điều hòa khí hậu, bảo vệ đất và nguồn nước.',
+                    'Phát triển giao thông vận tải.',
+                    'Cung cấp nguồn lao động cho công nghiệp.'
+                ],
+                answer: 1,
+                explain: 'Đối với môi trường, rừng có vai trò đặc biệt quan trọng trong việc điều hòa khí hậu, chống xói mòn đất và bảo vệ nguồn nước.'
+            },
+            {
+                id: 'dia-mcq-4', subject: 'dia',
+                question: 'Trong cơ cấu ngành thủy sản nước ta, hoạt động nào có tốc độ tăng trưởng nhanh hơn?',
+                options: ['Khai thác thủy sản.', 'Nuôi trồng thủy sản.', 'Chế biến thủy sản.', 'Xuất khẩu thủy sản.'],
+                answer: 1,
+                explain: 'Nuôi trồng thủy sản có tốc độ tăng trưởng nhanh hơn khai thác nhờ áp dụng khoa học kỹ thuật và đáp ứng nhu cầu xuất khẩu.'
+            },
+            {
+                id: 'dia-mcq-5', subject: 'dia',
+                question: 'Ngành dịch vụ có vai trò gì đối với sản xuất và đời sống?',
+                options: [
+                    'Cung cấp nguyên liệu chủ yếu cho ngành công nghiệp.',
+                    'Thúc đẩy sản xuất và nâng cao chất lượng cuộc sống.',
+                    'Trực tiếp tạo ra các sản phẩm nông nghiệp.',
+                    'Khai thác tài nguyên thiên nhiên.'
+                ],
+                answer: 1,
+                explain: 'Ngành dịch vụ kết nối sản xuất với tiêu dùng, thúc đẩy các ngành kinh tế phát triển và nâng cao chất lượng cuộc sống nhân dân.'
+            },
+            {
+                id: 'dia-mcq-6', subject: 'dia',
+                question: 'Nhân tố nào sau đây có ảnh hưởng quan trọng đến sự phát triển của ngành dịch vụ?',
+                options: ['Sự phát triển kinh tế.', 'Địa hình và khoáng sản.', 'Diện tích đất nông nghiệp.', 'Số lượng vật nuôi.'],
+                answer: 0,
+                explain: 'Trình độ phát triển kinh tế và năng suất lao động xã hội là nhân tố quyết định quy mô, cơ cấu và tốc độ phát triển ngành dịch vụ.'
+            },
+            {
+                id: 'dia-mcq-7', subject: 'dia',
+                question: 'Loại đất chiếm diện tích lớn nhất và có vai trò quan trọng đối với sản xuất nông nghiệp ở vùng Đồng bằng sông Hồng là?',
+                options: ['Đất phù sa.', 'Đất feralit.', 'Đất xám.', 'Đất mặn.'],
+                answer: 0,
+                explain: 'Đồng bằng sông Hồng được bồi tụ bởi hệ thống sông Hồng và sông Thái Bình nên đất phù sa màu mỡ chiếm diện tích lớn nhất.'
+            },
+            {
+                id: 'dia-mcq-8', subject: 'dia',
+                question: 'Trung tâm kinh tế, chính trị, văn hoá, khoa học và giao dịch quốc tế lớn nhất của vùng Đồng bằng sông Hồng là?',
+                options: ['Thành phố Hải Phòng.', 'Thành phố Bắc Ninh.', 'Thủ đô Hà Nội.', 'Thành phố Quảng Ninh.'],
+                answer: 2,
+                explain: 'Thủ đô Hà Nội là trung tâm chính trị, kinh tế, văn hóa, khoa học và giao dịch quốc tế hàng đầu của vùng và cả nước.'
+            },
+            {
+                id: 'dia-mcq-9', subject: 'dia',
+                question: 'Ý nào sau đây phản ánh đúng đặc điểm phân hóa tự nhiên của tiểu vùng Tây Bắc so với tiểu vùng Đông Bắc?',
+                options: [
+                    'Địa hình chủ yếu là núi thấp, có hướng cánh cung.',
+                    'Khí hậu có mùa đông lạnh nhất trên toàn lãnh thổ.',
+                    'Sông ngòi dày đặc, nguồn tài nguyên than rất lớn.',
+                    'Địa hình cao, có hướng núi Tây Bắc - Đông Nam.'
+                ],
+                answer: 3,
+                explain: 'Tây Bắc có địa hình cao nhất nước ta (dãy Hoàng Liên Sơn) với hướng núi chính là Tây Bắc - Đông Nam; còn Đông Bắc chủ yếu là núi trung bình và thấp theo hướng cánh cung.'
+            },
+            {
+                id: 'dia-mcq-10', subject: 'dia',
+                question: 'Nhà máy thủy điện nào có công suất lớn nhất đang hoạt động ở vùng Trung du và miền núi phía Bắc là?',
+                options: [
+                    'Nhà máy thủy điện Hòa Bình.',
+                    'Nhà máy thủy điện Tuyên Quang.',
+                    'Nhà máy thủy điện Sơn La.',
+                    'Nhà máy thủy điện Lai Châu.'
+                ],
+                answer: 2,
+                explain: 'Nhà máy thủy điện Sơn La (công suất 2.400 MW trên sông Đà) là nhà máy thủy điện lớn nhất nước ta và khu vực Đông Nam Á.'
+            },
+            {
+                id: 'dia-mcq-11', subject: 'dia',
+                question: 'Loại cây công nghiệp lâu năm nào là cây trồng đặc trưng của vùng Trung du và miền núi Bắc Bộ?',
+                options: ['Cây chè.', 'Cây cao su.', 'Cây cà phê.', 'Cây hồ tiêu.'],
+                answer: 0,
+                explain: 'Nhờ khí hậu nhiệt đới ẩm gió mùa có mùa đông lạnh và đất feralit, Trung du và miền núi Bắc Bộ là vùng chuyên canh chè lớn nhất cả nước.'
+            },
+
+            // --- LỊCH SỬ (11 câu) ---
+            {
+                id: 'su-mcq-1', subject: 'su',
+                question: 'Từ năm 1946 đến năm 1950, Liên Xô đã đạt được thành tựu kinh tế nổi bật nào dưới đây?',
+                options: [
+                    'Phóng thành công vệ tinh nhân tạo lên vũ trụ.',
+                    'Đưa con người bay vào không gian vũ trụ ngoài.',
+                    'Khôi phục nền kinh tế đạt mức trước chiến tranh.',
+                    'Trở thành cường quốc công nghiệp đứng đầu thế giới.'
+                ],
+                answer: 2,
+                explain: 'Trong kế hoạch 5 năm lần thứ tư (1946 - 1950), nhân dân Liên Xô đã hoàn thành thắng lợi công cuộc khôi phục kinh tế sau Chiến tranh thế giới thứ hai.'
+            },
+            {
+                id: 'su-mcq-2', subject: 'su',
+                question: 'Đến những năm 60 của thế kỉ XX, vị thế sản xuất công nghiệp của Liên Xô trên thế giới như thế nào?',
+                options: [
+                    'Là cường quốc công nghiệp đứng hàng thứ nhất trên thế giới.',
+                    'Là cường quốc công nghiệp đứng vị trí thứ hai thế giới.',
+                    'Trở thành trung tâm kinh tế tài chính duy nhất thế giới.',
+                    'Là quốc gia xuất khẩu vũ khí lớn nhất trên toàn cầu.'
+                ],
+                answer: 1,
+                explain: 'Từ những năm 50 - 60 của thế kỉ XX, Liên Xô trở thành cường quốc công nghiệp đứng thứ hai thế giới (chỉ sau Mỹ).'
+            },
+            {
+                id: 'su-mcq-3', subject: 'su',
+                question: 'Vì sao nền kinh tế Liên Xô lâm vào khủng hoảng trầm trọng trong những năm 1989–1991?',
+                options: [
+                    'Do đường lối cải tổ kinh tế có nhiều sai lầm, thiếu đồng bộ và không hiệu quả.',
+                    'Do Liên Xô không có nguồn tài nguyên thiên nhiên.',
+                    'Do Liên Xô không phát triển ngành công nghiệp.',
+                    'Do Liên Xô bị mất toàn bộ thị trường trong nước.'
+                ],
+                answer: 0,
+                explain: 'Công cuộc cải tổ từ năm 1985 mắc nhiều sai lầm, thiếu đồng bộ, vội vàng chuyển sang kinh tế thị trường khi chưa có sự chuẩn bị đã khiến kinh tế suy sụp.'
+            },
+            {
+                id: 'su-mcq-4', subject: 'su',
+                question: 'Sau Chiến tranh thế giới thứ hai, ở Mỹ, hai đảng nào thay nhau cầm quyền?',
+                options: [
+                    'Đảng Dân chủ và Đảng Cộng hòa.',
+                    'Đảng Cộng sản và Đảng Dân chủ.',
+                    'Đảng Cộng hòa và Đảng Xã hội.',
+                    'Đảng Tự do và Đảng Dân chủ.'
+                ],
+                answer: 0,
+                explain: 'Hệ thống chính trị Mỹ mang tính lưỡng đảng, trong đó Đảng Dân chủ và Đảng Cộng hòa thay nhau cầm quyền.'
+            },
+            {
+                id: 'su-mcq-5', subject: 'su',
+                question: 'Vì sao các nước Tây Âu trong giai đoạn 1945 – 1950 phải dựa vào viện trợ của Mỹ để khôi phục kinh tế?',
+                options: [
+                    'Do nền kinh tế bị chiến tranh tàn phá nặng nề.',
+                    'Do thiếu thị trường tiêu thụ hàng hóa.',
+                    'Do các nước Tây Âu không có nguồn tài nguyên thiên nhiên.',
+                    'Do các nước Tây Âu chủ động ngừng sản xuất công nghiệp.'
+                ],
+                answer: 0,
+                explain: 'Chiến tranh thế giới thứ hai đã tàn phá nặng nề cơ sở vật chất, sản xuất và tài chính của các nước Tây Âu.'
+            },
+            {
+                id: 'su-mcq-6', subject: 'su',
+                question: 'Năm 1947, Mỹ đề ra và thực hiện Kế hoạch Mác-san nhằm mục đích gì đối với các nước Tây Âu?',
+                options: [
+                    'Lôi kéo các nước Tây Âu vào khối liên minh quân sự.',
+                    'Đưa quân đội Mỹ đến đồn trú tại các nước Tây Âu.',
+                    'Kích động các nước Tây Âu chống lại nhà nước Liên Xô.',
+                    'Giúp đỡ các nước Tây Âu phục hồi nền kinh tế.'
+                ],
+                answer: 3,
+                explain: 'Kế hoạch Mác-san (Kế hoạch phục hưng châu Âu) là chương trình viện trợ kinh tế của Mỹ nhằm giúp các nước Tây Âu phục hồi nền kinh tế sau chiến tranh.'
+            },
+            {
+                id: 'su-mcq-7', subject: 'su',
+                question: 'Việc các nước Tây Âu thúc đẩy liên kết chính trị và kinh tế trong giai đoạn 1973 – 1991 thể hiện điều gì?',
+                options: [
+                    'Mong muốn khôi phục chế độ phong kiến.',
+                    'Mong muốn tăng cường sức mạnh và nâng cao vị thế của Tây Âu trên trường quốc tế.',
+                    'Mong muốn chấm dứt mọi quan hệ với Mỹ.',
+                    'Mong muốn thành lập một khối quân sự thống nhất.'
+                ],
+                answer: 1,
+                explain: 'Liên kết khu vực giúp các nước Tây Âu phát huy sức mạnh chung, thoát dần sự lệ thuộc vào Mỹ và nâng cao vị thế quốc tế.'
+            },
+            {
+                id: 'su-mcq-8', subject: 'su',
+                question: 'Vì sao sau Chiến tranh thế giới thứ hai, Mỹ có điều kiện thuận lợi để phát triển kinh tế?',
+                options: [
+                    'Có nhiều thuộc địa và nguồn viện trợ từ các nước Tây Âu.',
+                    'Không bị chiến tranh tàn phá, thu lợi lớn từ chiến tranh và có điều kiện phát triển sản xuất.',
+                    'Được các nước xã hội chủ nghĩa giúp đỡ về kinh tế.',
+                    'Có nguồn tài nguyên chủ yếu do các nước châu Á cung cấp.'
+                ],
+                answer: 1,
+                explain: 'Lãnh thổ Mỹ ở xa chiến trường nên không bị tàn phá, lại giàu lên nhanh chóng nhờ buôn bán vũ khí và hàng hóa cho các nước tham chiến.'
+            },
+            {
+                id: 'su-mcq-9', subject: 'su',
+                question: 'Tháng 6 – 1919, Nguyễn Ái Quốc đã gửi văn kiện nào tới Hội nghị Véc-xai?',
+                options: [
+                    'Đường Kách mệnh.',
+                    'Bản Yêu sách của nhân dân An Nam.',
+                    'Chính cương vắn tắt.',
+                    'Sách lược vắn tắt.'
+                ],
+                answer: 1,
+                explain: 'Tháng 6/1919, Nguyễn Ái Quốc thay mặt những người Việt Nam yêu nước tại Pháp gửi Bản Yêu sách của nhân dân An Nam (gồm 8 điểm) tới Hội nghị Véc-xai.'
+            },
+            {
+                id: 'su-mcq-10', subject: 'su',
+                question: 'Tháng 7 – 1920, Nguyễn Ái Quốc đã đọc tác phẩm nào của V.I. Lê-nin?',
+                options: [
+                    'Tuyên ngôn của Đảng Cộng sản.',
+                    'Tuyên ngôn Nhân quyền và Dân quyền.',
+                    'Sơ thảo lần thứ nhất những Luận cương về vấn đề dân tộc và vấn đề thuộc địa.',
+                    'Bản án chế độ thực dân Pháp.'
+                ],
+                answer: 2,
+                explain: 'Tháng 7/1920, Nguyễn Ái Quốc đọc "Sơ thảo lần thứ nhất những luận cương về vấn đề dân tộc và vấn đề thuộc địa" của Lê-nin, từ đó tìm thấy con đường cứu nước đúng đắn.'
+            },
+            {
+                id: 'su-mcq-11', subject: 'su',
+                question: 'Hội Việt Nam Cách mạng Thanh niên do Nguyễn Ái Quốc thành lập vào thời gian và địa điểm nào?',
+                options: [
+                    'Tháng 6 – 1925, tại Quảng Châu (Trung Quốc).',
+                    'Tháng 7 – 1925, tại Pa-ri (Pháp).',
+                    'Tháng 12 – 1920, tại Tua (Pháp).',
+                    'Tháng 6 – 1929, tại Hà Nội.'
+                ],
+                answer: 0,
+                explain: 'Tháng 6/1925, Nguyễn Ái Quốc thành lập Hội Việt Nam Cách mạng Thanh niên tại Quảng Châu (Trung Quốc) nhằm đào tạo cán bộ và truyền bá chủ nghĩa Mác - Lê-nin.'
+            }
+        ];
+
+        const TF_DATA = [
+            // --- ĐỊA LÍ (2 đoạn) ---
+            {
+                id: 'dia-tf-1', subject: 'dia',
+                title: 'Đoạn 1 (Địa lí): Ngành Lâm nghiệp nước ta năm 2024',
+                passage: 'Năm 2024, tốc độ tăng trưởng giá trị sản xuất ngành lâm nghiệp đạt 5,0%, đóng góp gần 3% tổng giá trị sản xuất toàn ngành nông nghiệp, lâm nghiệp và thuỷ sản. Tính đến năm 2024, tổng diện tích rừng của nước ta đạt khoảng 14,9 triệu ha với tỉ lệ che phủ rừng đạt 42%. Rừng sản xuất chiếm hơn 53% tổng diện tích rừng. Vùng Trung du và miền núi phía Bắc có diện tích rừng lớn nhất, chiếm gần 36% tổng diện tích rừng cả nước.',
+                items: [
+                    { key: 'a', text: 'Tỉ lệ che phủ rừng của nước ta tính đến năm 2024 đạt 42%.', answer: true, explain: 'Đúng theo thông tin trong đoạn trích: tỉ lệ che phủ rừng đạt 42%.' },
+                    { key: 'b', text: 'Rừng phòng hộ chiếm tỉ lệ lớn nhất trong tổng diện tích rừng nước ta (trên 53%).', answer: false, explain: 'Sai. Rừng sản xuất chiếm hơn 53% tổng diện tích rừng, không phải rừng phòng hộ.' },
+                    { key: 'c', text: 'Trung du và miền núi phía Bắc là vùng có diện tích rừng lớn nhất cả nước năm 2024.', answer: true, explain: 'Đúng. Vùng chiếm gần 36% tổng diện tích rừng cả nước.' },
+                    { key: 'd', text: 'Ngành lâm nghiệp đóng góp hơn 10% vào tổng giá trị sản xuất toàn ngành nông, lâm, thủy sản năm 2024.', answer: false, explain: 'Sai. Ngành lâm nghiệp đóng góp gần 3%.' }
+                ]
+            },
+            {
+                id: 'dia-tf-2', subject: 'dia',
+                title: 'Đoạn 2 (Địa lí): Ngành Công nghiệp nước ta năm 2024',
+                passage: 'Năm 2024, giá trị sản xuất ngành công nghiệp đạt 16 929,7 nghìn tỉ đồng. Ngành công nghiệp khai khoáng có tỉ lệ đóng góp giảm dần. Sản lượng than sạch đạt 45,3 triệu tấn (năm 2024), khai thác chủ yếu ở Quảng Ninh. Sản lượng điện đạt 293,1 tỉ kWh (năm 2024) với cơ cấu sản lượng đa dạng. Phát triển công nghiệp xanh giúp giảm thiểu chất thải công nghiệp, bảo vệ môi trường.',
+                items: [
+                    { key: 'a', text: 'Giá trị sản xuất công nghiệp nước ta đạt trên 16 000 nghìn tỉ đồng vào năm 2024.', answer: true, explain: 'Đúng. Năm 2024 đạt 16 929,7 nghìn tỉ đồng (> 16 000 nghìn tỉ đồng).' },
+                    { key: 'b', text: 'Vùng khai thác than sạch nước ta nằm chủ yếu ở tỉnh Quảng Ninh.', answer: true, explain: 'Đúng theo thông tin trong đoạn trích.' },
+                    { key: 'c', text: 'Thủy điện là nguồn điện duy nhất trong cơ cấu sản lượng điện của nước ta năm 2024.', answer: false, explain: 'Sai. Cơ cấu sản lượng điện của nước ta rất đa dạng (nhiệt điện, thủy điện, điện gió, điện mặt trời...).' },
+                    { key: 'd', text: 'Công nghiệp xanh là ngành công nghiệp tập trung gia tăng chất thải ra môi trường.', answer: false, explain: 'Sai. Công nghiệp xanh giúp giảm thiểu chất thải công nghiệp, bảo vệ môi trường.' }
+                ]
+            },
+
+            // --- LỊCH SỬ (4 câu) ---
+            {
+                id: 'su-tf-1', subject: 'su',
+                title: 'Câu 1 (Lịch sử): Phong trào cách mạng Việt Nam 1928 - 1929',
+                passage: 'Trong những năm 1928 - 1929, thông qua hoạt động của Hội Việt Nam Cách mạng Thanh niên, tiêu biểu là phong trào "vô sản hoá", chủ nghĩa Mác - Lê-nin được truyền bá sâu rộng vào Việt Nam... Tình hình này đặt ra nhu cầu cần phải thành lập Đảng Cộng sản để đưa phong trào cách mạng tiếp tục tiến lên.',
+                items: [
+                    { key: 'a', text: 'Hội Việt Nam Cách mạng Thanh niên là tổ chức góp phần truyền bá chủ nghĩa Mác - Lê-nin vào Việt Nam.', answer: true, explain: 'Đúng. Thông qua báo Thanh niên, các lớp huấn luyện và phong trào "vô sản hóa".' },
+                    { key: 'b', text: 'Sự phát triển của phong trào yêu nước và phong trào công nhân đã dẫn đến sự ra đời của các tổ chức cộng sản năm 1929.', answer: true, explain: 'Đúng. Năm 1929 đã ra đời 3 tổ chức cộng sản ở Việt Nam.' },
+                    { key: 'c', text: 'Việc ba tổ chức cộng sản ra đời và hoạt động riêng rẽ đã tạo điều kiện vô cùng thuận lợi để thống nhất phong trào cách mạng trong nước.', answer: false, explain: 'Sai. Hoạt động riêng rẽ, tranh giành ảnh hưởng gây bất lợi, đặt ra yêu cầu cấp thiết phải thống nhất thành một Đảng duy nhất.' },
+                    { key: 'd', text: 'Sự ra đời của ba tổ chức cộng sản năm 1929 chứng tỏ khuynh hướng dân chủ tư sản đã thắng thế hoàn toàn ở Việt Nam.', answer: false, explain: 'Sai. Chứng tỏ khuynh hướng cách mạng vô sản đã thắng thế.' }
+                ]
+            },
+            {
+                id: 'su-tf-2', subject: 'su',
+                title: 'Câu 2 (Lịch sử): Hội nghị thành lập Đảng Cộng sản Việt Nam',
+                passage: 'Hội nghị nhất trí tán thành việc thống nhất các tổ chức cộng sản để thành lập một đảng duy nhất là Đảng Cộng sản Việt Nam. Hội nghị thông qua Chính cương vắn tắt, Sách lược vắn tắt, Điều lệ vắn tắt, Chương trình tóm tắt của Đảng do Nguyễn Ái Quốc soạn thảo... Các văn kiện được thông qua tại Hội nghị trở thành Cương lĩnh chính trị đầu tiên của Đảng, đã đề ra đường lối cơ bản cho cách mạng Việt Nam.',
+                items: [
+                    { key: 'a', text: 'Hội nghị hợp nhất các tổ chức cộng sản để thành lập Đảng diễn ra vào đầu năm 1930.', answer: true, explain: 'Đúng. Diễn ra từ ngày 6/1 đến 7/2/1930 tại Cửu Long (Hương Cảng, Trung Quốc).' },
+                    { key: 'b', text: 'Cương lĩnh chính trị đầu tiên xác định nhiệm vụ của cách mạng chỉ là đánh đổ bọn phong kiến, chia ruộng đất cho dân cày.', answer: false, explain: 'Sai. Nhiệm vụ của cách mạng là đánh đổ đế quốc Pháp, bọn phong kiến và tư sản phản cách mạng, làm cho nước Việt Nam hoàn toàn độc lập.' },
+                    { key: 'c', text: 'Cương lĩnh chính trị đầu tiên đã giải quyết đúng đắn mối quan hệ giữa dân tộc và giai cấp, đặt nhiệm vụ giải phóng dân tộc lên hàng đầu.', answer: true, explain: 'Đúng. Đây là nét sáng tạo nổi bật của Nguyễn Ái Quốc.' },
+                    { key: 'd', text: 'Sự ra đời của Đảng Cộng sản Việt Nam chứng tỏ giai cấp nông dân đã trở thành lực lượng lãnh đạo duy nhất của cách mạng.', answer: false, explain: 'Sai. Giai cấp công nhân (thông qua đội tiên phong là Đảng Cộng sản) là lực lượng lãnh đạo cách mạng.' }
+                ]
+            },
+            {
+                id: 'su-tf-3', subject: 'su',
+                title: 'Câu 3 (Lịch sử): Hội nghị Trung ương 8 (tháng 5/1941)',
+                passage: 'Tháng 5 - 1941, Hội nghị Ban Chấp hành Trung ương Đảng Cộng sản Đông Dương lần thứ tám được triệu tập tại Pác Bó (tỉnh Cao Bằng) do lãnh tụ Nguyễn Ái Quốc trực tiếp chủ trì. Hội nghị đã hoàn chỉnh chuyển hướng chiến lược cách mạng... Trên cơ sở đó, Hội nghị xác định: giải quyết vấn đề dân tộc trong phạm vi từng nước Đông Dương; chuẩn bị khởi nghĩa vũ trang để giành chính quyền là nhiệm vụ trung tâm...',
+                items: [
+                    { key: 'a', text: 'Hội nghị Ban Chấp hành Trung ương Đảng lần thứ tám (5-1941) do Nguyễn Ái Quốc chủ trì diễn ra tại Pác Bó, Cao Bằng.', answer: true, explain: 'Đúng theo thông tin trong đoạn tư liệu.' },
+                    { key: 'b', text: 'Hội nghị xác định nhiệm vụ trung tâm của cách mạng lúc này là đấu tranh nghị trường đòi các quyền dân sinh, dân chủ.', answer: false, explain: 'Sai. Nhiệm vụ trung tâm là chuẩn bị khởi nghĩa vũ trang giành chính quyền.' },
+                    { key: 'c', text: 'Việc chuyển hướng chiến lược đặt nhiệm vụ giải phóng dân tộc lên hàng đầu là sự nhạy bén, hoàn toàn phù hợp với bối cảnh lịch sử lúc bấy giờ.', answer: true, explain: 'Đúng. Lúc này mâu thuẫn dân tộc với đế quốc Pháp - Nhật trở nên gay gắt nhất.' },
+                    { key: 'd', text: 'Thành công của Cách mạng tháng Tám năm 1945 chứng tỏ đường lối đấu tranh ôn hòa, thỏa hiệp là quyết định đúng đắn nhất của Đảng.', answer: false, explain: 'Sai. Thành công nhờ đường lối chuẩn bị và tiến hành khởi nghĩa vũ trang giành chính quyền.' }
+                ]
+            },
+            {
+                id: 'su-tf-4', subject: 'su',
+                title: 'Câu 4 (Lịch sử): Cách mạng tháng Tám năm 1945',
+                passage: 'Ngày 13-8-1945, Uỷ ban Khởi nghĩa toàn quốc đã được thành lập, ban bố Quân lệnh số 1, chính thức phát lệnh Tổng khởi nghĩa trong cả nước. Ngày 14 và 15-8-1945, Hội nghị toàn quốc của Đảng họp ở Tân Trào (tỉnh Tuyên Quang), thông qua kế hoạch lãnh đạo toàn dân tổng khởi nghĩa...',
+                items: [
+                    { key: 'a', text: 'Sự kiện phát xít Nhật Bản đầu hàng Đồng minh là điều kiện khách quan tạo thời cơ chín muồi cho cuộc Tổng khởi nghĩa.', answer: true, explain: 'Đúng. Khi Nhật đầu hàng, quân Nhật ở Đông Dương hoang mang rệu rã, tạo thời cơ "ngàn năm có một".' },
+                    { key: 'b', text: 'Trong cuộc Tổng khởi nghĩa tháng Tám năm 1945, khởi nghĩa giành chính quyền ở Sài Gòn nổ ra và giành thắng lợi sớm nhất.', answer: false, explain: 'Sai. 4 tỉnh giành chính quyền sớm nhất cả nước (18/8/1945) là Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam.' },
+                    { key: 'c', text: 'Việc Ủy ban Khởi nghĩa toàn quốc ban bố Quân lệnh số 1, phát lệnh Tổng khởi nghĩa trước khi quân Đồng minh vào Đông Dương thể hiện sự lãnh đạo nhạy bén, chớp đúng thời cơ của Đảng.', answer: true, explain: 'Đúng. Giúp nhân dân ta đứng ở vị thế người chủ đất nước đón quân Đồng minh.' },
+                    { key: 'd', text: 'Cách mạng tháng Tám (1945) thành công chủ yếu là nhờ vào sự viện trợ quân sự và can thiệp trực tiếp của phe Đồng minh.', answer: false, explain: 'Sai. Thành công chủ yếu nhờ sự lãnh đạo đúng đắn của Đảng và sức mạnh đại đoàn kết toàn dân tộc.' }
+                ]
+            }
+        ];
+
+        const SHORT_DATA = [
+            {
+                id: 'dia-short-a', subject: 'dia',
+                label: 'Câu a (Địa lí)',
+                question: 'Năm 2024, dân số nông thôn chiếm 76,1% dân số của vùng Trung du và miền núi phía Bắc. Hãy xác định tỉ lệ dân số thành thị của vùng năm 2024 (làm tròn đến một chữ số thập phân, đơn vị %).',
+                unit: '%',
+                accepted: ['23.9', '23,9'],
+                displayAnswer: '23,9%',
+                explain: 'Tỉ lệ dân số thành thị = 100% - 76,1% = 23,9%.'
+            },
+            {
+                id: 'dia-short-b', subject: 'dia',
+                label: 'Câu b (Địa lí)',
+                question: 'Sản lượng điện thoại di động của nước ta năm 2024 đạt 149,4 triệu cái, năm 2010 đạt 37,5 triệu cái. Tính tốc độ tăng trưởng sản lượng điện thoại di động năm 2024 so với năm 2010 (năm 2010 = 100%, làm tròn đến hàng đơn vị).',
+                unit: '%',
+                accepted: ['398'],
+                displayAnswer: '398%',
+                explain: 'Tốc độ tăng trưởng = (149,4 / 37,5) × 100% = 398,4% ≈ 398%.'
+            },
+            {
+                id: 'dia-short-c', subject: 'dia',
+                label: 'Câu c (Địa lí)',
+                question: 'Năm 2024, diện tích gieo trồng cây lương thực có hạt của vùng Đồng bằng sông Hồng đạt 1,03 triệu ha, trong đó diện tích lúa đạt 0,97 triệu ha. Tính tỉ lệ diện tích gieo trồng lúa trong tổng diện tích gieo trồng cây lương thực có hạt của vùng năm 2024 (đơn vị %, làm tròn đến một chữ số thập phân).',
+                unit: '%',
+                accepted: ['94.2', '94,2'],
+                displayAnswer: '94,2%',
+                explain: 'Tỉ lệ diện tích lúa = (0,97 / 1,03) × 100% ≈ 94,17% ≈ 94,2%.'
+            },
+            {
+                id: 'dia-short-d', subject: 'dia',
+                label: 'Câu d (Địa lí)',
+                question: 'Năm 2025, trị giá xuất khẩu hàng hóa của nước ta đạt 475,04 tỷ USD, trong khi trị giá nhập khẩu đạt 455,01 tỷ USD. Hãy cho biết năm 2025 nước ta xuất siêu bao nhiêu tỷ USD (làm tròn đến hai chữ số thập phân).',
+                unit: 'tỷ USD',
+                accepted: ['20.03', '20,03'],
+                displayAnswer: '20,03 tỷ USD',
+                explain: 'Giá trị xuất siêu = Xuất khẩu - Nhập khẩu = 475,04 - 455,01 = 20,03 tỷ USD.'
+            }
+        ];
+
+        const ESSAY_DATA = [
+            // --- ĐỊA LÍ (5 câu) ---
+            {
+                id: 'dia-essay-1', subject: 'dia',
+                label: 'Câu 1 (Địa lí)',
+                question: 'Đặc điểm nguồn lao động của vùng Đồng bằng sông Hồng có ảnh hưởng như thế nào tới sự phát triển kinh tế - xã hội của vùng?',
+                answerPoints: [
+                    'Nguồn lao động dồi dào, có nhiều kinh nghiệm trong sản xuất nông nghiệp, tiểu thủ công nghiệp.',
+                    'Trình độ chuyên môn và tỉ lệ qua đào tạo cao, tạo lợi thế thu hút đầu tư trong và ngoài nước, thúc đẩy chuyển dịch cơ cấu và tăng trưởng kinh tế.',
+                    'Tuy nhiên, lao động tập trung về các thành phố lớn gây áp lực về giải quyết việc làm và các vấn đề xã hội.'
+                ]
+            },
+            {
+                id: 'dia-essay-2', subject: 'dia',
+                label: 'Câu 2 (Địa lí)',
+                question: 'Dựa vào đặc điểm địa hình và khí hậu, chứng minh vùng Trung du và miền núi phía Bắc có thế mạnh đặc biệt để phát triển lâm nghiệp?',
+                answerPoints: [
+                    'Địa hình: Vùng chủ yếu là đồi núi, diện tích rộng lớn, thuận lợi cho phát triển ngành lâm nghiệp.',
+                    'Khí hậu: Nhiệt đới ẩm gió mùa, có mùa đông lạnh và phân hóa theo độ cao, thuận lợi cho sinh trưởng các loài cây rừng.',
+                    'Thực tế: Diện tích rừng lớn (khoảng 5,3 triệu ha, chiếm gần 36% diện tích rừng cả nước năm 2024).'
+                ]
+            },
+            {
+                id: 'dia-essay-2s', subject: 'dia',
+                label: 'Câu 2* - Mở rộng (Địa lí)',
+                question: 'Cần thực hiện những giải pháp nào để vừa khai thác hiệu quả tiềm năng khoáng sản, vừa bảo vệ môi trường ở vùng Trung du và miền núi Bắc Bộ?',
+                answerPoints: [
+                    'Áp dụng công nghệ khai thác, chế biến hiện đại để tiết kiệm tài nguyên, giảm thất thoát.',
+                    'Xử lý triệt để nước thải, khí thải, chất thải rắn trước khi xả ra môi trường.',
+                    'Thực hiện hoàn thổ, trồng lại rừng và phục hồi cảnh quan sau khai thác.',
+                    'Tăng cường quản lý, giám sát và xử lý nghiêm tình trạng khai thác trái phép.'
+                ]
+            },
+            {
+                id: 'dia-essay-3', subject: 'dia',
+                label: 'Câu 3 (Địa lí)',
+                question: 'Dựa vào đặc điểm địa hình và khí hậu, chứng minh vùng Trung du và miền núi phía Bắc có thế mạnh đặc biệt để phát triển cây công nghiệp?',
+                answerPoints: [
+                    'Địa hình và đất đai: Một số cao nguyên xen các đồi núi thấp với đất feralit, thuận lợi phát triển vùng chuyên canh cây công nghiệp.',
+                    'Khí hậu: Có mùa đông lạnh, phân hóa theo độ cao, tạo thế mạnh đặc biệt để phát triển cây công nghiệp có nguồn gốc cận nhiệt và ôn đới như chè, cây dược liệu.'
+                ]
+            },
+            {
+                id: 'dia-essay-3s', subject: 'dia',
+                label: 'Câu 3* - Mở rộng (Địa lí)',
+                question: 'Sự phát triển công nghiệp xanh đóng vai trò giải quyết bài toán môi trường ở nước ta hiện nay như thế nào?',
+                answerPoints: [
+                    'Giảm thiểu phát thải khí nhà kính và chất thải công nghiệp độc hại gây ô nhiễm đất, nước, không khí.',
+                    'Sử dụng tiết kiệm tài nguyên thiên nhiên, đẩy mạnh năng lượng tái tạo (điện mặt trời, điện gió...).',
+                    'Khuyến khích tái chế, tái sử dụng phế liệu, hướng tới kinh tế tuần hoàn và phát triển bền vững.'
+                ]
+            },
+
+            // --- LỊCH SỬ (3 câu) ---
+            {
+                id: 'su-essay-1a', subject: 'su',
+                label: 'Câu 1a (Lịch sử)',
+                question: 'Nêu những biểu hiện về sự khủng hoảng và giải thích vì sao chế độ XHCN ở các nước Đông Âu sụp đổ vào năm 1989?',
+                answerPoints: [
+                    'Biểu hiện khủng hoảng: Đầu những năm 80, bộ máy nhà nước bộc lộ yếu kém; đời sống nhân dân khó khăn, bãi công biểu tình xuất hiện.',
+                    'Nguyên nhân sụp đổ: Lực lượng đối lập câu kết kích động đòi đa nguyên, đa đảng; các thế lực chống CNXH thắng cử trong tổng tuyển cử tự do cùng sự không can thiệp của Liên Xô dẫn đến chế độ XHCN ở Đông Âu bị xóa bỏ.'
+                ]
+            },
+            {
+                id: 'su-essay-1b', subject: 'su',
+                label: 'Câu 1b (Lịch sử)',
+                question: 'Đánh giá vai trò lãnh đạo của Đảng Cộng sản Đông Dương đối với thắng lợi của Cách mạng tháng Tám năm 1945?',
+                answerPoints: [
+                    'Đề ra đường lối đúng đắn, chuẩn bị chu đáo: Đặt nhiệm vụ giải phóng dân tộc lên hàng đầu, thành lập Mặt trận Việt Minh, xây dựng lực lượng vũ trang và căn cứ địa cách mạng.',
+                    'Chớp thời cơ, lãnh đạo khởi nghĩa: Kịp thời phát động nhân dân nổi dậy giành chính quyền, đưa Cách mạng tháng Tám năm 1945 đến thắng lợi.'
+                ]
+            },
+            {
+                id: 'su-essay-2a', subject: 'su',
+                label: 'Câu 2a (Lịch sử)',
+                question: 'Trình bày những nét nổi bật về tình hình chính trị của Liên Xô từ năm 1945 đến năm 1991?',
+                answerPoints: [
+                    'Giai đoạn 1945 – nửa đầu những năm 1970: Chính trị ổn định dưới sự lãnh đạo của Đảng Cộng sản Liên Xô; đối ngoại hòa bình, ủng hộ phong trào giải phóng dân tộc và giúp đỡ các nước XHCN.',
+                    'Giai đoạn nửa sau những năm 1970 – 1991: Bộ máy nhà nước dần cồng kềnh, quan liêu; từ năm 1985 công cuộc cải tổ của Goóc-ba-chốp mắc nhiều sai lầm (đa nguyên, đa đảng, xóa bỏ vai trò lãnh đạo của Đảng Cộng sản), dẫn đến khủng hoảng chính trị sâu sắc, xung đột sắc tộc và Liên bang Xô viết tan rã vào tháng 12/1991.'
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG
+        // =========================================================================
+
+        const state = {
+            subject: 'all',          // 'all' | 'dia' | 'su'
+            tab: 'mcq',              // 'mcq' | 'tf' | 'short' | 'essay'
+            instantMode: true,       // true = Chấm ngay, false = Chế độ làm bài thi
+            examSubmitted: false,    // Đã bấm nộp bài trong chế độ thi chưa
+            onlyWrong: false,        // Đang lọc chỉ hiện câu sai
+
+            // Lưu trữ thứ tự câu hỏi (hỗ trợ xáo trộn)
+            orders: {
+                mcq: MCQ_DATA.map(q => q.id),
+                tf: TF_DATA.map(q => q.id),
+                short: SHORT_DATA.map(q => q.id),
+                essay: ESSAY_DATA.map(q => q.id)
+            },
+
+            // Đáp án người dùng đã chọn/nhập
+            mcqAnswers: {},          // { id: optionIndex }
+            tfAnswers: {},           // { `${id}_${key}`: true/false }
+            shortAnswers: {},        // { id: { value: string, checked: bool, isCorrect: bool } }
+            essayOpen: {},           // { id: bool }
+            essayMastered: {}        // { id: 'known' | 'review' }
+        };
+
+        // =========================================================================
+        // 3. CÁC HÀM TIỆN ÍCH & LỌC DỮ LIỆU
+        // =========================================================================
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function getOrderedList(type) {
+            const sourceMap = {
+                mcq: MCQ_DATA,
+                tf: TF_DATA,
+                short: SHORT_DATA,
+                essay: ESSAY_DATA
+            };
+            const mapById = Object.fromEntries(sourceMap[type].map(item => [item.id, item]));
+            return state.orders[type]
+                .map(id => mapById[id])
+                .filter(item => item && (state.subject === 'all' || item.subject === state.subject));
+        }
+
+        function isItemWrong(type, item) {
+            if (type === 'mcq') {
+                const chosen = state.mcqAnswers[item.id];
+                return chosen !== undefined && chosen !== item.answer;
+            }
+            if (type === 'tf') {
+                return item.items.some(sub => {
+                    const chosen = state.tfAnswers[`${item.id}_${sub.key}`];
+                    return chosen !== undefined && chosen !== sub.answer;
+                });
+            }
+            if (type === 'short') {
+                const ans = state.shortAnswers[item.id];
+                return ans && ans.checked && !ans.isCorrect;
+            }
+            if (type === 'essay') {
+                return state.essayMastered[item.id] === 'review';
+            }
+            return false;
+        }
+
+        // =========================================================================
+        // 4. ĐIỀU KHIỂN GIAO DIỆN (MÔN, TAB, CHẾ ĐỘ, XÁO TRỘN, LÀM LẠI)
+        // =========================================================================
+
+        function setSubject(sub) {
+            state.subject = sub;
+            state.onlyWrong = false;
+            renderAll();
+        }
+
+        function setTab(tab) {
+            state.tab = tab;
+            state.onlyWrong = false;
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleGradingMode() {
+            state.instantMode = !state.instantMode;
+            state.examSubmitted = false;
+            showToast(state.instantMode ? 'Đã chuyển sang chế độ: Chấm ngay' : 'Đã chuyển sang chế độ: Làm bài thi');
+            renderAll();
+        }
+
+        function submitExam() {
+            state.examSubmitted = true;
+            // Tự động chấm các câu trả lời ngắn đã nhập
+            const shorts = getOrderedList('short');
+            shorts.forEach(q => {
+                const entry = state.shortAnswers[q.id];
+                if (entry && entry.value.trim() !== '') {
+                    checkShortValue(q, entry.value);
+                }
             });
-          }
-        });
+            showToast('Đã nộp bài! Kiểm tra kết quả và giải thích bên dưới.');
+            renderAll();
+        }
 
-        answeredCounter.textContent = `Đã làm: ${answeredCount}/${total}`;
-        progressBar.style.width = `${(answeredCount / total) * 100}%`;
-      }
-
-      /**
-       * Grade the quiz, highlight answers, reveal explanations, and show score
-       */
-      function gradeQuiz() {
-        if (isSubmitted) return;
-        isSubmitted = true;
-
-        let correctCount = 0;
-        let answeredCount = 0;
-
-        questions.forEach((q, idx) => {
-          const correctIdx = q[2];
-          const explanationText = q[3];
-          const card = document.getElementById(`q-${idx}`);
-          const selected = card.querySelector(`input[name="q${idx}"]:checked`);
-          const labels = card.querySelectorAll(".choice-label");
-
-          // Disable further edits after submission
-          card.querySelectorAll('input[type="radio"]').forEach((input) => {
-            input.disabled = true;
-          });
-
-          // Reset base borders
-          card.classList.remove("border-slate-200", "border-emerald-400", "border-rose-400");
-
-          labels.forEach((label, optIdx) => {
-            label.classList.remove("border-[#3157d5]", "bg-[#eaf0ff]", "border-slate-200", "hover:border-blue-300", "hover:bg-blue-50/40", "cursor-pointer");
-            label.classList.add("cursor-default");
-
-            if (optIdx === correctIdx) {
-              label.classList.add("border-emerald-500", "bg-emerald-50");
-            } else {
-              label.classList.add("border-slate-200");
+        function shuffleCurrent() {
+            const arr = [...state.orders[state.tab]];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
             }
-          });
+            state.orders[state.tab] = arr;
+            showToast('Đã xáo trộn thứ tự câu hỏi!');
+            renderAll();
+        }
 
-          if (selected) {
-            answeredCount++;
-            const chosenIdx = Number(selected.value);
-            if (chosenIdx === correctIdx) {
-              correctCount++;
-              card.classList.add("border-emerald-400");
-            } else {
-              card.classList.add("border-rose-400");
-              labels[chosenIdx].classList.remove("border-slate-200");
-              labels[chosenIdx].classList.add("border-rose-500", "bg-rose-50");
+        function retryWrong() {
+            const list = getOrderedList(state.tab);
+            const wrongItems = list.filter(item => isItemWrong(state.tab, item));
+            if (wrongItems.length === 0) {
+                showToast('Tuyệt vời! Bạn chưa có câu sai nào ở mục này.');
+                return;
             }
-          } else {
-            card.classList.add("border-rose-300");
-          }
+            // Xóa câu trả lời của các câu sai để làm lại
+            wrongItems.forEach(item => {
+                if (state.tab === 'mcq') delete state.mcqAnswers[item.id];
+                if (state.tab === 'tf') {
+                    item.items.forEach(sub => {
+                        const k = `${item.id}_${sub.key}`;
+                        if (state.tfAnswers[k] !== sub.answer) delete state.tfAnswers[k];
+                    });
+                }
+                if (state.tab === 'short') delete state.shortAnswers[item.id];
+                if (state.tab === 'essay') delete state.essayMastered[item.id];
+            });
+            state.onlyWrong = true;
+            state.examSubmitted = false;
+            // Lưu danh sách ID cần ôn lại
+            state.wrongFilterIds = new Set(wrongItems.map(i => i.id));
+            showToast(`Đang ôn lại ${wrongItems.length} câu làm sai.`);
+            renderAll();
+        }
 
-          // Reveal explanation
-          const explainEl = card.querySelector(".explanation");
-          explainEl.innerHTML = `<strong class="text-slate-900">Đáp án đúng: ${letters[correctIdx]}.</strong> ${explanationText}`;
-          explainEl.classList.remove("hidden");
+        function exitWrongFilter() {
+            state.onlyWrong = false;
+            renderAll();
+        }
+
+        function resetCurrent() {
+            const list = getOrderedList(state.tab);
+            list.forEach(item => {
+                if (state.tab === 'mcq') delete state.mcqAnswers[item.id];
+                if (state.tab === 'tf') {
+                    item.items.forEach(sub => delete state.tfAnswers[`${item.id}_${sub.key}`]);
+                }
+                if (state.tab === 'short') delete state.shortAnswers[item.id];
+                if (state.tab === 'essay') {
+                    delete state.essayOpen[item.id];
+                    delete state.essayMastered[item.id];
+                }
+            });
+            state.onlyWrong = false;
+            state.examSubmitted = false;
+            showToast('Đã làm mới toàn bộ mục này!');
+            renderAll();
+        }
+
+        // =========================================================================
+        // 5. XỬ LÝ TƯƠNG TÁC CÂU HỎI
+        // =========================================================================
+
+        function selectMcq(qId, optIdx) {
+            if (state.instantMode && state.mcqAnswers[qId] !== undefined) return; // Đã chọn ở chế độ chấm ngay
+            if (!state.instantMode && state.examSubmitted) return; // Đã nộp bài
+            state.mcqAnswers[qId] = optIdx;
+            renderAll();
+        }
+
+        function selectTf(qId, subKey, val) {
+            const key = `${qId}_${subKey}`;
+            if (state.instantMode && state.tfAnswers[key] !== undefined) return;
+            if (!state.instantMode && state.examSubmitted) return;
+            state.tfAnswers[key] = val;
+            renderAll();
+        }
+
+        function normalizeShortInput(str) {
+            return str.trim().replace(/\s+/g, '').replace(/%/g, '').replace(/tỷusd/gi, '').replace(/,/g, '.');
+        }
+
+        function checkShortValue(q, rawVal) {
+            const norm = normalizeShortInput(rawVal);
+            const acceptedNorm = q.accepted.map(a => normalizeShortInput(a));
+            const isCorrect = acceptedNorm.includes(norm);
+            state.shortAnswers[q.id] = { value: rawVal, checked: true, isCorrect };
+        }
+
+        function onShortInput(qId, val) {
+            if (!state.shortAnswers[qId]) {
+                state.shortAnswers[qId] = { value: val, checked: false, isCorrect: false };
+            } else {
+                state.shortAnswers[qId].value = val;
+            }
+        }
+
+        function submitShortSingle(qId) {
+            const q = SHORT_DATA.find(item => item.id === qId);
+            const inputEl = document.getElementById(`input-${qId}`);
+            if (!q || !inputEl) return;
+            const val = inputEl.value.trim();
+            if (!val) {
+                showToast('Vui lòng nhập đáp án trước khi kiểm tra!');
+                return;
+            }
+            checkShortValue(q, val);
+            renderAll();
+        }
+
+        function toggleEssay(qId) {
+            state.essayOpen[qId] = !state.essayOpen[qId];
+            renderAll();
+        }
+
+        function toggleAllEssays(open) {
+            getOrderedList('essay').forEach(q => {
+                state.essayOpen[q.id] = open;
+            });
+            renderAll();
+        }
+
+        function markEssay(qId, status) {
+            state.essayMastered[qId] = status;
+            renderAll();
+        }
+
+        // =========================================================================
+        // 6. CẬP NHẬT THỐNG KÊ & THANH TIẾN ĐỘ
+        // =========================================================================
+
+        function updateHeaderAndStats() {
+            // Cập nhật nút chọn môn
+            ['all', 'dia', 'su'].forEach(sub => {
+                const btn = document.getElementById(`sub-${sub}`);
+                if (state.subject === sub) {
+                    btn.className = 'subject-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm transition-all';
+                } else {
+                    btn.className = 'subject-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all';
+                }
+            });
+
+            // Cập nhật số lượng badge trên các tab
+            ['mcq', 'tf', 'short', 'essay'].forEach(t => {
+                const count = getOrderedList(t).length;
+                document.getElementById(`badge-${t}`).textContent = count;
+                const btn = document.getElementById(`tab-${t}`);
+                if (state.tab === t) {
+                    btn.className = 'tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition-all flex items-center gap-2';
+                    document.getElementById(`badge-${t}`).className = 'px-2 py-0.5 text-xs rounded-full bg-white/20 text-white';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all flex items-center gap-2';
+                    document.getElementById(`badge-${t}`).className = 'px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600';
+                }
+            });
+
+            // Ẩn/hiện thanh chế độ theo tab
+            const isEssay = state.tab === 'essay';
+            document.getElementById('mode-control').classList.toggle('hidden', isEssay);
+            document.getElementById('essay-control').classList.toggle('hidden', !isEssay);
+            document.getElementById('btn-submit-exam').classList.toggle('hidden', state.instantMode || isEssay || state.examSubmitted);
+            document.getElementById('mode-icon').textContent = state.instantMode ? '⚡' : '📝';
+            document.getElementById('mode-text').textContent = state.instantMode ? 'Chấm ngay' : 'Chế độ làm bài';
+            document.getElementById('wrong-filter-banner').classList.toggle('hidden', !state.onlyWrong);
+
+            // Tính tiến độ, đúng, sai cho tab hiện tại
+            let total = 0, answered = 0, correct = 0, wrong = 0;
+            const list = getOrderedList(state.tab);
+            const showResult = state.instantMode || state.examSubmitted;
+
+            if (state.tab === 'mcq') {
+                total = list.length;
+                list.forEach(q => {
+                    const ans = state.mcqAnswers[q.id];
+                    if (ans !== undefined) {
+                        answered++;
+                        if (showResult) {
+                            if (ans === q.answer) correct++; else wrong++;
+                        }
+                    }
+                });
+            } else if (state.tab === 'tf') {
+                list.forEach(q => {
+                    q.items.forEach(sub => {
+                        total++;
+                        const ans = state.tfAnswers[`${q.id}_${sub.key}`];
+                        if (ans !== undefined) {
+                            answered++;
+                            if (showResult) {
+                                if (ans === sub.answer) correct++; else wrong++;
+                            }
+                        }
+                    });
+                });
+            } else if (state.tab === 'short') {
+                total = list.length;
+                list.forEach(q => {
+                    const ans = state.shortAnswers[q.id];
+                    if (ans && ans.checked) {
+                        answered++;
+                        if (ans.isCorrect) correct++; else wrong++;
+                    }
+                });
+            } else if (state.tab === 'essay') {
+                total = list.length;
+                list.forEach(q => {
+                    const m = state.essayMastered[q.id];
+                    if (m) {
+                        answered++;
+                        if (m === 'known') correct++; else wrong++;
+                    }
+                });
+            }
+
+            document.getElementById('stat-progress').textContent = `${answered}/${total}`;
+            document.getElementById('stat-correct').textContent = correct;
+            document.getElementById('stat-wrong').textContent = wrong;
+            const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        // =========================================================================
+        // 7. RENDER NỘI DUNG TỪNG TAB
+        // =========================================================================
+
+        function subjectBadge(sub) {
+            return sub === 'dia'
+                ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🌍 Địa lí</span>'
+                : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">📜 Lịch sử</span>';
+        }
+
+        function renderAll() {
+            updateHeaderAndStats();
+            const container = document.getElementById('content-area');
+            let list = getOrderedList(state.tab);
+
+            if (state.onlyWrong && state.wrongFilterIds) {
+                list = list.filter(item => state.wrongFilterIds.has(item.id));
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-slate-200">
+                        <div class="text-4xl mb-3">📭</div>
+                        <h3 class="text-base font-bold text-slate-800">Không có câu hỏi nào ở mục này</h3>
+                        <p class="text-sm text-slate-500 mt-1">Hãy thử chuyển sang môn "Tất cả" hoặc chọn phần ôn tập khác (ví dụ: Trả lời ngắn chỉ có ở môn Địa lí).</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (state.tab === 'mcq') renderMcq(container, list);
+            else if (state.tab === 'tf') renderTf(container, list);
+            else if (state.tab === 'short') renderShort(container, list);
+            else if (state.tab === 'essay') renderEssay(container, list);
+        }
+
+        // --- Render 1: Trắc nghiệm nhiều lựa chọn ---
+        function renderMcq(container, list) {
+            const letters = ['A', 'B', 'C', 'D'];
+            const showResult = state.instantMode || state.examSubmitted;
+
+            container.innerHTML = list.map((q, idx) => {
+                const chosen = state.mcqAnswers[q.id];
+                const isAnswered = chosen !== undefined;
+                const isCorrect = chosen === q.answer;
+
+                const optionsHtml = q.options.map((opt, oIdx) => {
+                    let cls = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700';
+                    let badgeCls = 'bg-slate-100 text-slate-600';
+
+                    if (showResult && isAnswered) {
+                        if (oIdx === q.answer) {
+                            cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium';
+                            badgeCls = 'bg-emerald-600 text-white';
+                        } else if (oIdx === chosen) {
+                            cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                            badgeCls = 'bg-rose-500 text-white';
+                        } else {
+                            cls = 'border-slate-100 bg-slate-50/60 text-slate-400';
+                        }
+                    } else if (oIdx === chosen) {
+                        cls = 'border-indigo-500 bg-indigo-50 text-indigo-900 font-medium';
+                        badgeCls = 'bg-indigo-600 text-white';
+                    }
+
+                    return `
+                        <button onclick="selectMcq('${q.id}', ${oIdx})" class="w-full text-left p-3 sm:p-3.5 rounded-xl border transition-all flex items-start gap-3 ${cls}">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${badgeCls}">${letters[oIdx]}</span>
+                            <span class="text-sm leading-relaxed pt-0.5">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const explainHtml = (showResult && isAnswered) ? `
+                    <div class="mt-3 p-3.5 rounded-xl text-sm ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-rose-50 border border-rose-200 text-rose-800'}">
+                        <div class="font-bold mb-1">${isCorrect ? '✅ Chính xác!' : `❌ Chưa đúng. Đáp án đúng là ${letters[q.answer]}.`}</div>
+                        <p class="text-xs sm:text-sm opacity-90">${q.explain}</p>
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm fade-in">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Câu ${idx + 1}</span>
+                            ${subjectBadge(q.subject)}
+                        </div>
+                        <h3 class="text-sm sm:text-base font-semibold text-slate-900 mb-3.5 leading-relaxed">${q.question}</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${optionsHtml}
+                        </div>
+                        ${explainHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Render 2: Trắc nghiệm Đúng - Sai ---
+        function renderTf(container, list) {
+            const showResult = state.instantMode || state.examSubmitted;
+
+            container.innerHTML = list.map((q) => {
+                const itemsHtml = q.items.map(sub => {
+                    const key = `${q.id}_${sub.key}`;
+                    const chosen = state.tfAnswers[key];
+                    const isAnswered = chosen !== undefined;
+                    const isCorrect = chosen === sub.answer;
+
+                    const getBtnCls = (val) => {
+                        if (showResult && isAnswered) {
+                            if (val === sub.answer) return 'bg-emerald-600 text-white border-emerald-600';
+                            if (val === chosen) return 'bg-rose-500 text-white border-rose-500';
+                            return 'bg-slate-50 text-slate-400 border-slate-200';
+                        }
+                        if (chosen === val) return 'bg-indigo-600 text-white border-indigo-600';
+                        return 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+                    };
+
+                    return `
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <p class="text-sm text-slate-800 leading-relaxed">
+                                    <strong class="text-indigo-700">${sub.key})</strong> ${sub.text}
+                                </p>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button onclick="selectTf('${q.id}', '${sub.key}', true)" class="px-4 py-2 rounded-lg text-xs font-bold border transition-all ${getBtnCls(true)}">
+                                        Đúng
+                                    </button>
+                                    <button onclick="selectTf('${q.id}', '${sub.key}', false)" class="px-4 py-2 rounded-lg text-xs font-bold border transition-all ${getBtnCls(false)}">
+                                        Sai
+                                    </button>
+                                </div>
+                            </div>
+                            ${(showResult && isAnswered) ? `
+                                <div class="text-xs sm:text-sm px-3 py-2 rounded-lg ${isCorrect ? 'bg-emerald-100/70 text-emerald-800' : 'bg-rose-100/70 text-rose-800'}">
+                                    <strong>${isCorrect ? '✅ Đúng!' : `❌ Sai (Đáp án: ${sub.answer ? 'Đúng' : 'Sai'}).`}</strong> ${sub.explain}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm fade-in space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900">${q.title}</h3>
+                            ${subjectBadge(q.subject)}
+                        </div>
+                        <blockquote class="p-3.5 sm:p-4 rounded-xl bg-indigo-50/60 border-l-4 border-indigo-500 text-sm text-slate-700 italic leading-relaxed">
+                            "${q.passage}"
+                        </blockquote>
+                        <div class="space-y-2.5">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Render 3: Trả lời ngắn (Địa lí) ---
+        function renderShort(container, list) {
+            container.innerHTML = list.map((q) => {
+                const entry = state.shortAnswers[q.id] || { value: '', checked: false, isCorrect: false };
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm fade-in space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">${q.label}</span>
+                            ${subjectBadge(q.subject)}
+                        </div>
+                        <p class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">${q.question}</p>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                            <div class="relative flex-1">
+                                <input
+                                    id="input-${q.id}"
+                                    type="text"
+                                    value="${entry.value.replace(/"/g, '&quot;')}"
+                                    oninput="onShortInput('${q.id}', this.value)"
+                                    onkeydown="if(event.key==='Enter') submitShortSingle('${q.id}')"
+                                    placeholder="Nhập số (VD: 23,9 hoặc 23.9)..."
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium"
+                                />
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">${q.unit}</span>
+                            </div>
+                            <button onclick="submitShortSingle('${q.id}')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-all shrink-0">
+                                Kiểm tra
+                            </button>
+                        </div>
+                        ${entry.checked ? `
+                            <div class="p-3.5 rounded-xl text-sm ${entry.isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-rose-50 border border-rose-200 text-rose-800'}">
+                                <div class="font-bold mb-1">${entry.isCorrect ? '✅ Chính xác!' : `❌ Chưa đúng. Đáp án đúng là: ${q.displayAnswer}`}</div>
+                                <p class="text-xs sm:text-sm">${q.explain}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Render 4: Tự luận (Flashcard / Ẩn - Hiện đáp án) ---
+        function renderEssay(container, list) {
+            container.innerHTML = list.map((q) => {
+                const isOpen = !!state.essayOpen[q.id];
+                const mastered = state.essayMastered[q.id];
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm fade-in space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">${q.label}</span>
+                            <div class="flex items-center gap-2">
+                                ${mastered === 'known' ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">✔ Đã thuộc</span>' : ''}
+                                ${mastered === 'review' ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">📌 Cần ôn lại</span>' : ''}
+                                ${subjectBadge(q.subject)}
+                            </div>
+                        </div>
+                        <h3 class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">${q.question}</h3>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <button onclick="toggleEssay('${q.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${isOpen ? 'bg-slate-200 text-slate-800 hover:bg-slate-300' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">
+                                ${isOpen ? '🙈 Ẩn đáp án' : '👁 Xem đáp án gợi ý'}
+                            </button>
+                            <button onclick="markEssay('${q.id}', 'known')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${mastered === 'known' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}">
+                                ✔ Đã thuộc
+                            </button>
+                            <button onclick="markEssay('${q.id}', 'review')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${mastered === 'review' ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'}">
+                                📌 Cần ôn lại
+                            </button>
+                        </div>
+
+                        ${isOpen ? `
+                            <div class="mt-2 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 fade-in">
+                                <div class="text-xs font-bold text-slate-500 uppercase tracking-wide">Gợi ý trả lời chuẩn:</div>
+                                <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-relaxed">
+                                    ${q.answerPoints.map(pt => `<li>${pt}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Khởi chạy ứng dụng ngay khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
         });
-
-        const score10 = Math.round((correctCount / total) * 10 * 10) / 10;
-        let feedback = "Đừng nản nhé! Hãy xem kỹ phần giải thích ở từng câu rồi thử làm lại.";
-        if (correctCount >= 30) {
-          feedback = "Xuất sắc! Bạn nắm rất vững kiến thức ôn tập cuối học kì I.";
-        } else if (correctCount >= 24) {
-          feedback = "Khá tốt! Hãy xem lại một vài câu sai để đạt điểm tối đa nhé.";
-        } else if (correctCount >= 17) {
-          feedback = "Bạn đã nắm được một phần kiến thức. Hãy ôn lại lời giải các câu chưa đúng.";
-        }
-
-        resultBox.innerHTML = `
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Kết quả bài làm</div>
-          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-2">
-            <span class="text-3xl sm:text-4xl font-extrabold text-[#3157d5]">${correctCount}/${total} câu đúng</span>
-            <span class="text-lg font-bold text-slate-700">(${score10}/10 điểm)</span>
-          </div>
-          <p class="text-sm text-slate-600 mb-1">Bạn đã trả lời <strong>${answeredCount}/${total}</strong> câu hỏi.</p>
-          <p class="text-sm font-medium text-slate-800">${feedback}</p>
-        `;
-        resultBox.classList.remove("hidden");
-        submitBtn.disabled = true;
-
-        resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-
-      /**
-       * Reset the quiz to its initial state
-       */
-      function resetQuiz() {
-        isSubmitted = false;
-        resultBox.classList.add("hidden");
-        resultBox.innerHTML = "";
-        submitBtn.disabled = false;
-        renderQuiz();
-        updateProgress();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-
-      // Event Delegation for radio button changes
-      quizContainer.addEventListener("change", (e) => {
-        if (e.target && e.target.matches('input[type="radio"]')) {
-          updateProgress();
-        }
-      });
-
-      // Submit button
-      submitBtn.addEventListener("click", gradeQuiz);
-
-      // Reset modal controls
-      resetBtn.addEventListener("click", () => {
-        resetModal.classList.remove("hidden");
-      });
-      cancelResetBtn.addEventListener("click", () => {
-        resetModal.classList.add("hidden");
-      });
-      confirmResetBtn.addEventListener("click", () => {
-        resetModal.classList.add("hidden");
-        resetQuiz();
-      });
-      resetModal.addEventListener("click", (e) => {
-        if (e.target === resetModal) {
-          resetModal.classList.add("hidden");
-        }
-      });
-
-      // Initial render on load
-      renderQuiz();
-      updateProgress();
-    })();
-  </script>
+    </script>
 </body>
 </html>
