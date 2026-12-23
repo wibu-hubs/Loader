@@ -509,7 +509,43 @@
             {
                 id: 'dia-short-d', subject: 'dia',
                 label: 'Câu d (Địa lí)',
-                question: 'Năm 2025, trị giá xuất khẩu hàng hóa của nước ta đạt 475,04 tỷ USD, trong khi trị giá nhập khẩu đạt 455,01 tỷ USD. Hãy cho biết năm 2025 nước ta xuất siêu bao nhiêu tỷ USD (làm tròn đến hai chữ số thập phân).',
+                tableHtml: `
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                        <div class="text-xs font-bold text-slate-700 text-center uppercase mb-1">GIÁ TRỊ XUẤT, NHẬP KHẨU CỦA NƯỚC TA, GIAI ĐOẠN 2000 – 2025</div>
+                        <div class="text-[11px] text-slate-500 text-center italic mb-2">(Đơn vị: triệu USD) Cục Thống kê, năm 2026 (số liệu năm 2025)</div>
+                        <table class="w-full text-xs sm:text-sm text-center border-collapse bg-white rounded-lg overflow-hidden">
+                            <thead>
+                                <tr class="bg-indigo-50 text-indigo-900 font-semibold">
+                                    <th class="border border-slate-200 px-2.5 py-1.5 text-left">Năm</th>
+                                    <th class="border border-slate-200 px-2.5 py-1.5">2000</th>
+                                    <th class="border border-slate-200 px-2.5 py-1.5">2005</th>
+                                    <th class="border border-slate-200 px-2.5 py-1.5">2010</th>
+                                    <th class="border border-slate-200 px-2.5 py-1.5">2015</th>
+                                    <th class="border border-slate-200 px-2.5 py-1.5">2025</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-slate-700">
+                                <tr>
+                                    <td class="border border-slate-200 px-2.5 py-1.5 font-medium text-left">Xuất khẩu</td>
+                                    <td class="border border-slate-200 px-2.5 py-1.5">14 482,7</td>
+                                    <td class="border border-slate-200 px-2.5 py-1.5">32 447,1</td>
+                                    <td class="border border-slate-200 px-2.5 py-1.5">72 236,7</td>
+                                    <td class="border border-slate-200 px-2.5 py-1.5">162 016,7</td>
+                                    <td class="border border-slate-200 px-2.5 py-1.5 font-semibold text-indigo-700">475 040,0</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-200 px-2.5 py-1.5 font-medium text-left">Nhập khẩu</td>
+                                    <td class="border border-slate-200 px-2.5 py-1.5">15 636,5</td>
+                                    <td class="border border-slate-200 px-2.5 py-1.5">36 761,1</td>
+                                    <td class="border border-slate-200 px-2.5 py-1.5">84 838,6</td>
+                                    <td class="border border-slate-200 px-2.5 py-1.5">165 775,9</td>
+                                    <td class="border border-slate-200 px-2.5 py-1.5 font-semibold text-indigo-700">455 010,0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `,
+                question: 'Năm 2025, trị giá xuất khẩu hàng hóa của nước ta đạt 475,04 tỷ USD, trong khi trị giá nhập khẩu đạt 455,01 tỷ USD. Hãy cho biết năm 2025 nước ta xuất siêu bao nhiêu tỷ USD (làm tròn kết quả đến hai chữ số thập phân).',
                 unit: 'tỷ USD',
                 accepted: ['20.03', '20,03'],
                 displayAnswer: '20,03 tỷ USD',
@@ -518,85 +554,69 @@
         ];
 
         const ESSAY_DATA = [
-            // --- ĐỊA LÍ (5 câu) ---
+            // --- ĐỊA LÍ (5 câu - Nguyên văn đề cương & 2 ý cho câu mở rộng) ---
             {
                 id: 'dia-essay-1', subject: 'dia',
                 label: 'Câu 1 (Địa lí)',
-                question: 'Đặc điểm nguồn lao động của vùng Đồng bằng sông Hồng có ảnh hưởng như thế nào tới sự phát triển kinh tế - xã hội của vùng?',
-                answerPoints: [
-                    'Nguồn lao động dồi dào, có nhiều kinh nghiệm trong sản xuất nông nghiệp, tiểu thủ công nghiệp.',
-                    'Trình độ chuyên môn và tỉ lệ qua đào tạo cao, tạo lợi thế thu hút đầu tư trong và ngoài nước, thúc đẩy chuyển dịch cơ cấu và tăng trưởng kinh tế.',
-                    'Tuy nhiên, lao động tập trung về các thành phố lớn gây áp lực về giải quyết việc làm và các vấn đề xã hội.'
-                ]
+                question: 'Đặc điểm nguồn lao động của vùng Đồng bằng sông Hồng có ảnh hưởng như thế nào tới sự phát triển kinh tế- xã hội của vùng?',
+                answerText: `- Nguồn lao động dồi dào, có nhiều kinh nghiệm trong sản xuất nông nghiệp, tiểu thủ công nghiệp. Trình độ chuyên môn và tỉ lệ qua đào tạo cao, tạo lợi thế thu hút đầu tư trong và ngoài nước, thúc đẩy chuyển dịch cơ cấu và tăng trưởng kinh tế.
+- Tuy nhiên, lao động tập trung về các thành phố lớn gây áp lực về giải quyết việc làm và các vấn đề xã hội.`
             },
             {
                 id: 'dia-essay-2', subject: 'dia',
                 label: 'Câu 2 (Địa lí)',
-                question: 'Dựa vào đặc điểm địa hình và khí hậu, chứng minh vùng Trung du và miền núi phía Bắc có thế mạnh đặc biệt để phát triển lâm nghiệp?',
-                answerPoints: [
-                    'Địa hình: Vùng chủ yếu là đồi núi, diện tích rộng lớn, thuận lợi cho phát triển ngành lâm nghiệp.',
-                    'Khí hậu: Nhiệt đới ẩm gió mùa, có mùa đông lạnh và phân hóa theo độ cao, thuận lợi cho sinh trưởng các loài cây rừng.',
-                    'Thực tế: Diện tích rừng lớn (khoảng 5,3 triệu ha, chiếm gần 36% diện tích rừng cả nước năm 2024).'
-                ]
+                question: 'Dựa vào đặc điểm địa hình và khí hậu, hãy chứng minh vùng Trung du và miền núi phía Bắc có thế mạnh đặc biệt để phát triển lâm nghiệp?',
+                answerText: `+ Địa hình: Vùng chủ yếu là đồi núi, diện tích rộng lớn, thuận lợi cho việc phát triển ngành lâm nghiệp.
++ Khí hậu: Mang tính chất nhiệt đới ẩm gió mùa, có mùa đông lạnh và phân hóa theo độ cao, tạo điều kiện thuận lợi cho sự sinh trưởng và phát triển của các loài cây rừng. Diện tích rừng lớn, khoảng 5,3 triệu ha, chiếm gần 36% diện tích rừng cả nước (theo số liệu năm 2024).`
             },
             {
                 id: 'dia-essay-2s', subject: 'dia',
-                label: 'Câu 2* - Mở rộng (Địa lí)',
-                question: 'Cần thực hiện những giải pháp nào để vừa khai thác hiệu quả tiềm năng khoáng sản, vừa bảo vệ môi trường ở vùng Trung du và miền núi Bắc Bộ?',
-                answerPoints: [
-                    'Áp dụng công nghệ khai thác, chế biến hiện đại để tiết kiệm tài nguyên, giảm thất thoát.',
-                    'Xử lý triệt để nước thải, khí thải, chất thải rắn trước khi xả ra môi trường.',
-                    'Thực hiện hoàn thổ, trồng lại rừng và phục hồi cảnh quan sau khai thác.',
-                    'Tăng cường quản lý, giám sát và xử lý nghiêm tình trạng khai thác trái phép.'
-                ]
+                label: 'Câu 2 (Mở rộng * - Địa lí)',
+                question: 'Theo em, cần thực hiện những giải pháp nào để vừa khai thác hiệu quả tiềm năng khoáng sản, vừa bảo vệ môi trường ở vùng Trung du và miền núi Bắc Bộ?',
+                answerText: `- Áp dụng công nghệ khai thác, chế biến hiện đại để tiết kiệm tài nguyên và xử lý chất thải.
+- Hoàn thổ, trồng lại rừng sau khai thác và xử lý nghiêm tình trạng khai thác trái phép.`
             },
             {
                 id: 'dia-essay-3', subject: 'dia',
                 label: 'Câu 3 (Địa lí)',
-                question: 'Dựa vào đặc điểm địa hình và khí hậu, chứng minh vùng Trung du và miền núi phía Bắc có thế mạnh đặc biệt để phát triển cây công nghiệp?',
-                answerPoints: [
-                    'Địa hình và đất đai: Một số cao nguyên xen các đồi núi thấp với đất feralit, thuận lợi phát triển vùng chuyên canh cây công nghiệp.',
-                    'Khí hậu: Có mùa đông lạnh, phân hóa theo độ cao, tạo thế mạnh đặc biệt để phát triển cây công nghiệp có nguồn gốc cận nhiệt và ôn đới như chè, cây dược liệu.'
-                ]
+                question: 'Dựa vào đặc điểm địa hình và khí hậu, hãy chứng minh vùng Trung du và miền núi Phía Bắc có thế mạnh đặc biệt để phát triển cây công nghiệp?',
+                answerText: `- Thế mạnh phát triển cây công nghiệp:
++ Về địa hình và đất đai: Một số cao nguyên xen các đồi núi thấp với đất feralit, thuận lợi phát triển vùng chuyên canh cây công nghiệp.
++ Về khí hậu: Có mùa đông lạnh, phân hóa theo độ cao, tạo thế mạnh đặc biệt để phát triển cây công nghiệp có nguồn gốc cận nhiệt và ôn đới như chè, cây dược liệu`
             },
             {
                 id: 'dia-essay-3s', subject: 'dia',
-                label: 'Câu 3* - Mở rộng (Địa lí)',
+                label: 'Câu 3 (Mở rộng * - Địa lí)',
                 question: 'Sự phát triển công nghiệp xanh đóng vai trò giải quyết bài toán môi trường ở nước ta hiện nay như thế nào?',
-                answerPoints: [
-                    'Giảm thiểu phát thải khí nhà kính và chất thải công nghiệp độc hại gây ô nhiễm đất, nước, không khí.',
-                    'Sử dụng tiết kiệm tài nguyên thiên nhiên, đẩy mạnh năng lượng tái tạo (điện mặt trời, điện gió...).',
-                    'Khuyến khích tái chế, tái sử dụng phế liệu, hướng tới kinh tế tuần hoàn và phát triển bền vững.'
-                ]
+                answerText: `- Giảm thiểu chất thải công nghiệp và khí thải nhà kính gây ô nhiễm đất, nước, không khí.
+- Tiết kiệm tài nguyên, đẩy mạnh sử dụng năng lượng tái tạo và tái chế hướng tới phát triển bền vững.`
             },
 
-            // --- LỊCH SỬ (3 câu) ---
+            // --- LỊCH SỬ (3 câu - Nguyên văn đề cương & 2 ý cho câu mở rộng) ---
             {
                 id: 'su-essay-1a', subject: 'su',
                 label: 'Câu 1a (Lịch sử)',
-                question: 'Nêu những biểu hiện về sự khủng hoảng và giải thích vì sao chế độ XHCN ở các nước Đông Âu sụp đổ vào năm 1989?',
-                answerPoints: [
-                    'Biểu hiện khủng hoảng: Đầu những năm 80, bộ máy nhà nước bộc lộ yếu kém; đời sống nhân dân khó khăn, bãi công biểu tình xuất hiện.',
-                    'Nguyên nhân sụp đổ: Lực lượng đối lập câu kết kích động đòi đa nguyên, đa đảng; các thế lực chống CNXH thắng cử trong tổng tuyển cử tự do cùng sự không can thiệp của Liên Xô dẫn đến chế độ XHCN ở Đông Âu bị xóa bỏ.'
-                ]
+                question: 'Dựa vào kiến thức đã học, em hãy nêu những biểu hiện về sự khủng hoảng và giải thích vì sao chế độ xã hội chủ nghĩa ở các nước Đông Âu sụp đổ vào năm 1989?',
+                answerText: `- Biểu hiện suy thoái và khủng hoảng ở Đông Âu:
++ Đến đầu những năm 80, bộ máy nhà nước bộc lộ yếu kém....
++ Đời sống nhân dân khó khăn, bãi công biểu tình xuất hiện
+- Giải thích nguyên nhân sụp đổ:
++ Lực lượng đối lập câu kết với nhau, kích động đòi đa nguyên, đa đảng.......
++ Các thế lực chống CNXH thắng cử trong tổng tuyển cử tự do cùng sự không can thiệp của Liên Xô dẫn đến chế độ XHCN ở Đông Âu bị xóa bỏ.`
             },
             {
                 id: 'su-essay-1b', subject: 'su',
                 label: 'Câu 1b (Lịch sử)',
                 question: 'Đánh giá vai trò lãnh đạo của Đảng Cộng sản Đông Dương đối với thắng lợi của Cách mạng tháng Tám năm 1945?',
-                answerPoints: [
-                    'Đề ra đường lối đúng đắn, chuẩn bị chu đáo: Đặt nhiệm vụ giải phóng dân tộc lên hàng đầu, thành lập Mặt trận Việt Minh, xây dựng lực lượng vũ trang và căn cứ địa cách mạng.',
-                    'Chớp thời cơ, lãnh đạo khởi nghĩa: Kịp thời phát động nhân dân nổi dậy giành chính quyền, đưa Cách mạng tháng Tám năm 1945 đến thắng lợi.'
-                ]
+                answerText: `- Đề ra đường lối đúng đắn, chuẩn bị chu đáo: Đảng kịp thời đặt nhiệm vụ giải phóng dân tộc lên hàng đầu, thành lập Mặt trận Việt Minh, xây dựng lực lượng vũ trang và căn cứ địa cách mạng.
+- Chớp thời cơ, lãnh đạo khởi nghĩa: Đảng kịp thời phát động nhân dân nổi dậy giành chính quyền, đưa Cách mạng tháng Tám năm 1945 đến thắng lợi.`
             },
             {
                 id: 'su-essay-2a', subject: 'su',
-                label: 'Câu 2a (Lịch sử)',
+                label: 'Câu 2a (Mở rộng - Lịch sử)',
                 question: 'Trình bày những nét nổi bật về tình hình chính trị của Liên Xô từ năm 1945 đến năm 1991?',
-                answerPoints: [
-                    'Giai đoạn 1945 – nửa đầu những năm 1970: Chính trị ổn định dưới sự lãnh đạo của Đảng Cộng sản Liên Xô; đối ngoại hòa bình, ủng hộ phong trào giải phóng dân tộc và giúp đỡ các nước XHCN.',
-                    'Giai đoạn nửa sau những năm 1970 – 1991: Bộ máy nhà nước dần cồng kềnh, quan liêu; từ năm 1985 công cuộc cải tổ của Goóc-ba-chốp mắc nhiều sai lầm (đa nguyên, đa đảng, xóa bỏ vai trò lãnh đạo của Đảng Cộng sản), dẫn đến khủng hoảng chính trị sâu sắc, xung đột sắc tộc và Liên bang Xô viết tan rã vào tháng 12/1991.'
-                ]
+                answerText: `- Giai đoạn 1945 – nửa đầu những năm 1970: Chính trị ổn định, thực hiện chính sách đối ngoại hòa bình và ủng hộ phong trào cách mạng thế giới.
+- Giai đoạn nửa sau những năm 1970 – 1991: Bộ máy nhà nước quan liêu, cải tổ sai lầm (đa nguyên, đa đảng) dẫn đến khủng hoảng và tan rã năm 1991.`
             }
         ];
 
@@ -1107,6 +1127,7 @@
                             <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">${q.label}</span>
                             ${subjectBadge(q.subject)}
                         </div>
+                        ${q.tableHtml ? q.tableHtml : ''}
                         <p class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">${q.question}</p>
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                             <div class="relative flex-1">
@@ -1168,10 +1189,8 @@
 
                         ${isOpen ? `
                             <div class="mt-2 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 fade-in">
-                                <div class="text-xs font-bold text-slate-500 uppercase tracking-wide">Gợi ý trả lời chuẩn:</div>
-                                <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-relaxed">
-                                    ${q.answerPoints.map(pt => `<li>${pt}</li>`).join('')}
-                                </ul>
+                                <div class="text-xs font-bold text-slate-500 uppercase tracking-wide">Đáp án theo đề cương:</div>
+                                <div class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${q.answerText}</div>
                             </div>
                         ` : ''}
                     </div>
